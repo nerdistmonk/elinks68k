@@ -2077,7 +2077,9 @@ setup_download_handler(struct session *ses, struct download *loading,
 #endif
 		goto plaintext_follow;
 	}
+#if defined(CONFIG_KITTY) || defined(CONFIG_LIBSIXEL)
 normal_handler:
+#endif
 	xwin = ses->tab->term->environment & ENV_XWIN;
 	handler = get_mime_type_handler(ctype, xwin);
 

@@ -1,0 +1,5 @@
+add_subdirectory(parser)
+if(ELINKS_TEST)
+	add_subdirectory(test)
+endif()
+target_sources(elinks PRIVATE frames.c iframes.c parse-meta-refresh.c parser.c renderer.c tables.c)

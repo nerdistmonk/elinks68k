@@ -2,315 +2,315 @@
 #define CONFDIR "@CONFDIR@"
 
 /* Define if you want: 256 colors support */
-#mesondefine CONFIG_256_COLORS
+#cmakedefine CONFIG_256_COLORS
 
 /* Define if you want: 88 colors support */
-#mesondefine CONFIG_88_COLORS
+#cmakedefine CONFIG_88_COLORS
 
 /* Define if you want: API Documentation support */
-#mesondefine CONFIG_APIDOCS
+#cmakedefine CONFIG_APIDOCS
 
 /* Define if you want: AsciiDoc support */
-#mesondefine CONFIG_ASCIIDOC
+#cmakedefine CONFIG_ASCIIDOC
 
 /* Define if you want: Backtrace support */
-#mesondefine CONFIG_BACKTRACE
+#cmakedefine CONFIG_BACKTRACE
 
 /* Define if you want: BitTorrent protocol support */
-#mesondefine CONFIG_BITTORRENT
+#cmakedefine CONFIG_BITTORRENT
 
 /* Define if you want: Bookmarks support */
-#mesondefine CONFIG_BOOKMARKS
+#cmakedefine CONFIG_BOOKMARKS
 
 /* Define if you want: brotli support */
-#mesondefine CONFIG_BROTLI
+#cmakedefine CONFIG_BROTLI
 
 /* Define if you want: bzlib support */
-#mesondefine CONFIG_BZIP2
+#cmakedefine CONFIG_BZIP2
 
 /* Define if you want: Local CGI support */
-#mesondefine CONFIG_CGI
+#cmakedefine CONFIG_CGI
 
 /* Define if you want: codepoint lookup */
-#mesondefine CONFIG_CODEPOINT
+#cmakedefine CONFIG_CODEPOINT
 
 /* Define if you want: Cookies support */
-#mesondefine CONFIG_COOKIES
+#cmakedefine CONFIG_COOKIES
 
 /* Define if you want: Cascading Style Sheets support */
-#mesondefine CONFIG_CSS
+#cmakedefine CONFIG_CSS
 
 /* Define if you want: Data protocol support */
-#mesondefine CONFIG_DATA
+#cmakedefine CONFIG_DATA
 
 /* Define if you want: Debug mode support */
-#mesondefine CONFIG_DEBUG
+#cmakedefine CONFIG_DEBUG
 
 /* Define if you want: DGI support */
-#mesondefine CONFIG_DGI
+#cmakedefine CONFIG_DGI
 
 /* Define if you want: Documentation Tools support */
-#mesondefine CONFIG_DOC
+#cmakedefine CONFIG_DOC
 
 /* Define if you want: DOM engine support */
-#mesondefine CONFIG_DOM
+#cmakedefine CONFIG_DOM
 
 /* Define if you want: Doxygen support */
-#mesondefine CONFIG_DOXYGEN
+#cmakedefine CONFIG_DOXYGEN
 
 /* Define if you want: ECMAScript (JavaScript) support */
-#mesondefine CONFIG_ECMASCRIPT
+#cmakedefine CONFIG_ECMASCRIPT
 
 /* Define if you want: SpiderMonkey document scripting support */
-#mesondefine CONFIG_ECMASCRIPT_SMJS
+#cmakedefine CONFIG_ECMASCRIPT_SMJS
 
 /* Define if you want: ECMAScript heartbeat support support */
-#mesondefine CONFIG_ECMASCRIPT_SMJS_HEARTBEAT
+#cmakedefine CONFIG_ECMASCRIPT_SMJS_HEARTBEAT
 
 /* Define if you want: Exmode interface support */
-#mesondefine CONFIG_EXMODE
+#cmakedefine CONFIG_EXMODE
 
 /* Define if you want: Fast mode support */
-#mesondefine CONFIG_FASTMEM
+#cmakedefine CONFIG_FASTMEM
 
 /* Define if you want: Finger protocol support */
-#mesondefine CONFIG_FINGER
+#cmakedefine CONFIG_FINGER
 
 /* Define if you want: Form history support */
-#mesondefine CONFIG_FORMHIST
+#cmakedefine CONFIG_FORMHIST
 
 /* Define if you want: FSP protocol support */
-#mesondefine CONFIG_FSP
+#cmakedefine CONFIG_FSP
 
 /* Define if you want: FSP protocol support without fork calls */
-#mesondefine CONFIG_FSP2
+#cmakedefine CONFIG_FSP2
 
 /* Define if you want: FTP protocol support */
-#mesondefine CONFIG_FTP
+#cmakedefine CONFIG_FTP
 
 /* Define if you want: Gemini protocol support */
-#mesondefine CONFIG_GEMINI
+#cmakedefine CONFIG_GEMINI
 
 /* Define to 1 if you want libc gettext. */
-#mesondefine CONFIG_GETTEXT
+#cmakedefine CONFIG_GETTEXT
 
 /* Define if you want: Global history support */
-#mesondefine CONFIG_GLOBHIST
+#cmakedefine CONFIG_GLOBHIST
 
 /* Define if you want: GNUTLS support */
-#mesondefine CONFIG_GNUTLS
+#cmakedefine CONFIG_GNUTLS
 
 
 /* Define if you want: Gopher protocol support */
-#mesondefine CONFIG_GOPHER
+#cmakedefine CONFIG_GOPHER
 
 /* Define if you want: gpm support */
-#mesondefine CONFIG_GPM
+#cmakedefine CONFIG_GPM
 
 /* Define if you want: GssApi support */
-#mesondefine CONFIG_GSSAPI
+#cmakedefine CONFIG_GSSAPI
 
 /* Define if you want: zlib support */
-#mesondefine CONFIG_GZIP
+#cmakedefine CONFIG_GZIP
 
 /* Define if you want: HTML highlighting support */
-#mesondefine CONFIG_HTML_HIGHLIGHT
+#cmakedefine CONFIG_HTML_HIGHLIGHT
 
 /* Define if you want: idn support */
-#mesondefine CONFIG_IDN2
+#cmakedefine CONFIG_IDN2
 
 /* Define if you want: interlinking support */
-#mesondefine CONFIG_INTERLINK
+#cmakedefine CONFIG_INTERLINK
 
 /* Define if you want: IPv6 support */
-#mesondefine CONFIG_IPV6
+#cmakedefine CONFIG_IPV6
 
 /* Define if you want: DBLATEX support */
-#mesondefine CONFIG_DBLATEX
+#cmakedefine CONFIG_DBLATEX
 
 /* Define if you want: kitty graphics support */
-#mesondefine CONFIG_KITTY
+#cmakedefine CONFIG_KITTY
 
 /* Define if you want: LEDs support */
-#mesondefine CONFIG_LEDS
+#cmakedefine CONFIG_LEDS
 
 /* Define as 1 to use the libavif library */
-#mesondefine CONFIG_LIBAVIF
+#cmakedefine CONFIG_LIBAVIF
 
 /* Define as 1 to use the libcss library */
-#mesondefine CONFIG_LIBCSS
+#cmakedefine CONFIG_LIBCSS
 
 /* Define as 1 to use the libcurl library */
-#mesondefine CONFIG_LIBCURL
+#cmakedefine CONFIG_LIBCURL
 
 /* Define as 1 to use the libdom library. */
-#mesondefine CONFIG_LIBDOM
+#cmakedefine CONFIG_LIBDOM
 
 /* Define if you want: libev support */
-#mesondefine CONFIG_LIBEV
+#cmakedefine CONFIG_LIBEV
 
 /* Define if you want: libevent support */
-#mesondefine CONFIG_LIBEVENT
+#cmakedefine CONFIG_LIBEVENT
 
 /* Define as 1 to use the libjxl library */
-#mesondefine CONFIG_LIBJXL
+#cmakedefine CONFIG_LIBJXL
 
 /* Define if you want: librsvg support */
-#mesondefine CONFIG_LIBRSVG
+#cmakedefine CONFIG_LIBRSVG
 
 /* Define if you want: libsixel support */
-#mesondefine CONFIG_LIBSIXEL
+#cmakedefine CONFIG_LIBSIXEL
 
 /* Define if you want: libwebp support */
-#mesondefine CONFIG_LIBWEBP
+#cmakedefine CONFIG_LIBWEBP
 
 /* Define if you want: lzma support */
-#mesondefine CONFIG_LZMA
+#cmakedefine CONFIG_LZMA
 
 /* Define if you want: Mailcap support */
-#mesondefine CONFIG_MAILCAP
+#cmakedefine CONFIG_MAILCAP
 
 /* Define if you want: Man Page Formats support */
-#mesondefine CONFIG_MANPAGE
+#cmakedefine CONFIG_MANPAGE
 
 /* Define if you want: Manual Formats support */
-#mesondefine CONFIG_MANUAL
+#cmakedefine CONFIG_MANUAL
 
 /* Define if you want: Marks support */
-#mesondefine CONFIG_MARKS
+#cmakedefine CONFIG_MARKS
 
 /* Define if you want: memcount support */
-#mesondefine CONFIG_MEMCOUNT
+#cmakedefine CONFIG_MEMCOUNT
 
 /* Define if you want: Mimetypes files support */
-#mesondefine CONFIG_MIMETYPES
+#cmakedefine CONFIG_MIMETYPES
 
 /* Define if you want: Mouse handling support */
-#mesondefine CONFIG_MOUSE
+#cmakedefine CONFIG_MOUSE
 
 /* Define if you want: mujs support */
-#mesondefine CONFIG_MUJS
+#cmakedefine CONFIG_MUJS
 
 /* Define to 1 if translation of program messages to the user's native
    language is requested. */
-#mesondefine CONFIG_NLS
+#cmakedefine CONFIG_NLS
 
 /* Define if you want: NNTP protocol support */
-#mesondefine CONFIG_NNTP
+#cmakedefine CONFIG_NNTP
 
 /* Define if you want: No root exec support */
-#mesondefine CONFIG_NO_ROOT_EXEC
+#cmakedefine CONFIG_NO_ROOT_EXEC
 
 /* Define if you want: nss_compat_ossl support */
-#mesondefine CONFIG_NSS_COMPAT_OSSL
+#cmakedefine CONFIG_NSS_COMPAT_OSSL
 
 /* Define if you want: OpenSSL support */
-#mesondefine CONFIG_OPENSSL
+#cmakedefine CONFIG_OPENSSL
 
 /* Define if you want: BEOS support */
-#mesondefine CONFIG_OS_BEOS
+#cmakedefine CONFIG_OS_BEOS
 
 /* Define if you want: DOS support */
-#mesondefine CONFIG_OS_DOS
+#cmakedefine CONFIG_OS_DOS
 
 /* Define if you want: EMX support */
-#mesondefine CONFIG_OS_OS2
+#cmakedefine CONFIG_OS_OS2
 
 /* Define if you want: RISCOS support */
-#mesondefine CONFIG_OS_RISCOS
+#cmakedefine CONFIG_OS_RISCOS
 
 /* Define if you want: UNIX support */
-#mesondefine CONFIG_OS_UNIX
+#cmakedefine CONFIG_OS_UNIX
 
 /* Define if you want: WIN32 support */
-#mesondefine CONFIG_OS_WIN32
+#cmakedefine CONFIG_OS_WIN32
 
 /* Define if you want: Own libc stubs support */
-#mesondefine CONFIG_OWN_LIBC
+#cmakedefine CONFIG_OWN_LIBC
 
 /* Define if using Perl 5.8.8 or later, where the "POPpx" macro no longer
    needs an "n_a" variable like it did in 5.8.7 */
-#mesondefine CONFIG_PERL_POPPX_WITHOUT_N_A
+#cmakedefine CONFIG_PERL_POPPX_WITHOUT_N_A @CONFIG_PERL_POPPX_WITHOUT_N_A@
 
 /* Define if you want: Pod2HTML support */
-#mesondefine CONFIG_POD2HTML
+#cmakedefine CONFIG_POD2HTML
 
 /* Define if you want: Reproducible build */
-#mesondefine CONFIG_REPRODUCIBLE
+#cmakedefine CONFIG_REPRODUCIBLE
 
 /* Define if you want: QuickJS support */
-#mesondefine CONFIG_QUICKJS
+#cmakedefine CONFIG_QUICKJS
 
 /* Define if you want: Browser scripting support */
-#mesondefine CONFIG_SCRIPTING
+#cmakedefine CONFIG_SCRIPTING
 
 /* Define if you want: Guile support */
-#mesondefine CONFIG_SCRIPTING_GUILE
+#cmakedefine CONFIG_SCRIPTING_GUILE
 
 /* Define if you want: Lua support */
-#mesondefine CONFIG_SCRIPTING_LUA
+#cmakedefine CONFIG_SCRIPTING_LUA
 
 /* Define if you want: Perl support */
-#mesondefine CONFIG_SCRIPTING_PERL
+#cmakedefine CONFIG_SCRIPTING_PERL
 
 /* Define if you want: Python3 support */
-#mesondefine CONFIG_SCRIPTING_PYTHON
+#cmakedefine CONFIG_SCRIPTING_PYTHON
 
 /* Define if you want: Ruby support */
-#mesondefine CONFIG_SCRIPTING_RUBY
+#cmakedefine CONFIG_SCRIPTING_RUBY
 
 /* Define if you want: SpiderMonkey support */
-#mesondefine CONFIG_SCRIPTING_SPIDERMONKEY
+#cmakedefine CONFIG_SCRIPTING_SPIDERMONKEY
 
 /* Define if you want: SFTP protocol support. Requires libcurl */
-#mesondefine CONFIG_SFTP
+#cmakedefine CONFIG_SFTP
 
 /* Define if you want: Small binary support */
-#mesondefine CONFIG_SMALL
+#cmakedefine CONFIG_SMALL
 
 /* Define if you want: Samba protocol support */
-#mesondefine CONFIG_SMB
+#cmakedefine CONFIG_SMB
 
 /* Define if you want: Spartan protocol support */
-#mesondefine CONFIG_SPARTAN
+#cmakedefine CONFIG_SPARTAN
 
 /* Define if you want: SSL support */
-#mesondefine CONFIG_SSL
+#cmakedefine CONFIG_SSL
 
 /* Define if you want: BSD sysmouse support */
-#mesondefine CONFIG_SYSMOUSE
+#cmakedefine CONFIG_SYSMOUSE
 
 /* Define if you want: terminfo support */
-#mesondefine CONFIG_TERMINFO
+#cmakedefine CONFIG_TERMINFO
 
 /* Define as 1 to use the TRE library for regular expression searching. This
    requires the <tre/regex.h> header file. If you define CONFIG_UTF8 too, then
    wchar_t must be exactly 32-bit so that it matches unicode_val_T. */
-#mesondefine CONFIG_TRE
+#cmakedefine CONFIG_TRE
 
 /* Define if you want: true color support */
-#mesondefine CONFIG_TRUE_COLOR
+#cmakedefine CONFIG_TRUE_COLOR
 
 /* Define if you want: URI rewriting support */
-#mesondefine CONFIG_URI_REWRITE
+#cmakedefine CONFIG_URI_REWRITE
 
 /* Define if you want: UTF-8 support */
-#mesondefine CONFIG_UTF8
+#cmakedefine CONFIG_UTF8
 
 /* Define if you want: win32 native vt100 */
-#mesondefine CONFIG_WIN32_VT100_NATIVE
+#cmakedefine CONFIG_WIN32_VT100_NATIVE
 
 /* Define if you want: XBEL bookmarks support */
-#mesondefine CONFIG_XBEL_BOOKMARKS
+#cmakedefine CONFIG_XBEL_BOOKMARKS
 
 /* Define if you want: libxml++ support */
-#mesondefine CONFIG_XML
+#cmakedefine CONFIG_XML
 
 /* Define if you want: XmlTo support */
-#mesondefine CONFIG_XMLTO
+#cmakedefine CONFIG_XMLTO
 
 /* Define if you want: zstd support */
-#mesondefine CONFIG_ZSTD
+#cmakedefine CONFIG_ZSTD
 
 /* Define to one of `_getb67', `GETB67', `getb67' for Cray-2 and Cray-YMP
    systems. This function is required for `alloca.c' support on those systems.
@@ -321,475 +321,475 @@
 #undef C_ALLOCA
 
 /* Define to 1 if you have the `access' function. */
-#mesondefine HAVE_ACCESS
+#cmakedefine HAVE_ACCESS @HAVE_ACCESS@
 
 /* Define to 1 if you have `alloca', as a function or macro. */
-#mesondefine HAVE_ALLOCA
+#cmakedefine HAVE_ALLOCA @HAVE_ALLOCA@
 
 /* Define to 1 if you have <alloca.h> and it should be used (not on Ultrix).
    */
-#mesondefine HAVE_ALLOCA_H
+#cmakedefine HAVE_ALLOCA_H @HAVE_ALLOCA_H@
 
 /* Define to 1 if you have the <argz.h> header file. */
-#mesondefine HAVE_ARGZ_H
+#cmakedefine HAVE_ARGZ_H @HAVE_ARGZ_H@
 
 /* Define to 1 if you have the <arpa/inet.h> header file. */
-#mesondefine HAVE_ARPA_INET_H
+#cmakedefine HAVE_ARPA_INET_H @HAVE_ARPA_INET_H@
 
 /* Define to 1 if you have the `ASN1_STRING_get0_data' function. */
-#mesondefine HAVE_ASN1_STRING_GET0_DATA
+#cmakedefine HAVE_ASN1_STRING_GET0_DATA @HAVE_ASN1_STRING_GET0_DATA@
 
 /* Define to 1 if you have the `asprintf' function. */
-#mesondefine HAVE_ASPRINTF
+#cmakedefine HAVE_ASPRINTF @HAVE_ASPRINTF@
 
 /* Define to 1 if you have the `atoll' function. */
-#mesondefine HAVE_ATOLL
+#cmakedefine HAVE_ATOLL @HAVE_ATOLL@
 
 /* Define to 1 if you have the `bcopy' function. */
-#mesondefine HAVE_BCOPY
+#cmakedefine HAVE_BCOPY @HAVE_BCOPY@
 
 /* Define if you have _beginthread() */
-#mesondefine HAVE_BEGINTHREAD
+#cmakedefine HAVE_BEGINTHREAD @HAVE_BEGINTHREAD@
 
 /* Define if you have C99 compliant vsnprintf() */
-#mesondefine HAVE_C99_VSNPRINTF
+#cmakedefine HAVE_C99_VSNPRINTF @HAVE_C99_VSNPRINTF@
 
 /* Define to 1 if you have the `chmod' function. */
-#mesondefine HAVE_CHMOD
+#cmakedefine HAVE_CHMOD @HAVE_CHMOD@
 
 /* Define to 1 if you have the `clock_gettime' function. */
-#mesondefine HAVE_CLOCK_GETTIME
+#cmakedefine HAVE_CLOCK_GETTIME @HAVE_CLOCK_GETTIME@
 
 /* Define to 1 if you have the `cygwin_conv_to_full_win32_path' function. */
-#mesondefine HAVE_CYGWIN_CONV_TO_FULL_WIN32_PATH
+#cmakedefine HAVE_CYGWIN_CONV_TO_FULL_WIN32_PATH @HAVE_CYGWIN_CONV_TO_FULL_WIN32_PATH@
 
 /* Define to 1 if you have the `fgets_unlocked' function. */
-#mesondefine HAVE_DECL_FGETS_UNLOCKED
+#cmakedefine HAVE_DECL_FGETS_UNLOCKED @HAVE_DECL_FGETS_UNLOCKED@
 
 /* Define to 1 if you have the <dirent.h> header file, and it defines `DIR'.
    */
-#mesondefine HAVE_DIRENT_H
+#cmakedefine HAVE_DIRENT_H @HAVE_DIRENT_H@
 
 /* Define to 1 if you have the `event_base_free' function. */
-#mesondefine HAVE_EVENT_BASE_FREE
+#cmakedefine HAVE_EVENT_BASE_FREE @HAVE_EVENT_BASE_FREE@
 
 /* Define to 1 if you have the `event_base_new' function. */
-#mesondefine HAVE_EVENT_BASE_NEW
+#cmakedefine HAVE_EVENT_BASE_NEW @HAVE_EVENT_BASE_NEW@
 
 /* Define to 1 if you have the `event_base_set' function. */
-#mesondefine HAVE_EVENT_BASE_SET
+#cmakedefine HAVE_EVENT_BASE_SET @HAVE_EVENT_BASE_SET@
 
 /* Define to 1 if you have the `event_config_set_flag' function. */
-#mesondefine HAVE_EVENT_CONFIG_SET_FLAG
+#cmakedefine HAVE_EVENT_CONFIG_SET_FLAG @HAVE_EVENT_CONFIG_SET_FLAG@
 
 /* Define to 1 if you have the `event_get_struct_event_size' function. */
-#mesondefine HAVE_EVENT_GET_STRUCT_EVENT_SIZE
+#cmakedefine HAVE_EVENT_GET_STRUCT_EVENT_SIZE @HAVE_EVENT_GET_STRUCT_EVENT_SIZE@
 
 /* Define to 1 if you have the <event.h> header file. */
-#mesondefine HAVE_EVENT_H
+#cmakedefine HAVE_EVENT_H @HAVE_EVENT_H@
 
 /* Define to 1 if you have the <event2/event.h> header file. */
-#mesondefine HAVE_EVENT2_EVENT_H
+#cmakedefine HAVE_EVENT2_EVENT_H @HAVE_EVENT2_EVENT_H@
 
 /* Define to 1 if you have the `event_reinit' function. */
-#mesondefine HAVE_EVENT_REINIT
+#cmakedefine HAVE_EVENT_REINIT @HAVE_EVENT_REINIT@
 
 /* Define to 1 if you have the <ev-event.h> header file. */
-#mesondefine HAVE_EV_EVENT_H
+#cmakedefine HAVE_EV_EVENT_H @HAVE_EV_EVENT_H@
 
 /* Define to 1 if you have the <execinfo.h> header file. */
-#mesondefine HAVE_EXECINFO_H
+#cmakedefine HAVE_EXECINFO_H @HAVE_EXECINFO_H@
 
 /* Define to 1 if you have the <fcntl.h> header file. */
-#mesondefine HAVE_FCNTL_H
+#cmakedefine HAVE_FCNTL_H @HAVE_FCNTL_H@
 
 /* Define to 1 if you have the `feof_unlocked' function. */
-#mesondefine HAVE_FEOF_UNLOCKED
+#cmakedefine HAVE_FEOF_UNLOCKED @HAVE_FEOF_UNLOCKED@
 
 /* Define to 1 if you have the `fflush' function. */
-#mesondefine HAVE_FFLUSH
+#cmakedefine HAVE_FFLUSH @HAVE_FFLUSH@
 
 /* Define to 1 if you have the `fork' function. */
-#mesondefine HAVE_FORK
+#cmakedefine HAVE_FORK @HAVE_FORK@
 
 /* Define to 1 if you have the `fpathconf' function. */
-#mesondefine HAVE_FPATHCONF
+#cmakedefine HAVE_FPATHCONF @HAVE_FPATHCONF@
 
 /* Define to 1 if you have the `fseeko' function. */
-#mesondefine HAVE_FSEEKO
+#cmakedefine HAVE_FSEEKO @HAVE_FSEEKO@
 
 /* Define to 1 if you have the `fsync' function. */
-#mesondefine HAVE_FSYNC
+#cmakedefine HAVE_FSYNC @HAVE_FSYNC@
 
 /* Define to 1 if you have the `ftello' function. */
-#mesondefine HAVE_FTELLO
+#cmakedefine HAVE_FTELLO @HAVE_FTELLO@
 
 /* Define to 1 if you have the `getegid' function. */
-#mesondefine HAVE_GETEGID
+#cmakedefine HAVE_GETEGID @HAVE_GETEGID@
 
 /* Define to 1 if you have the `geteuid' function. */
-#mesondefine HAVE_GETEUID
+#cmakedefine HAVE_GETEUID @HAVE_GETEUID@
 
 /* Define to 1 if you have the `getgid' function. */
-#mesondefine HAVE_GETGID
+#cmakedefine HAVE_GETGID @HAVE_GETGID@
 
 /* Define to 1 if you have the `gethostbyaddr' function. */
-#mesondefine HAVE_GETHOSTBYADDR
+#cmakedefine HAVE_GETHOSTBYADDR @HAVE_GETHOSTBYADDR@
 
 /* Define to 1 if you have the `getifaddrs' function. */
-#mesondefine HAVE_GETIFADDRS
+#cmakedefine01 HAVE_GETIFADDRS
 
 /* Define to 1 if you have the `getpwnam' function. */
-#mesondefine HAVE_GETPWNAM
+#cmakedefine HAVE_GETPWNAM @HAVE_GETPWNAM@
 
 /* Define to 1 if you have the `gettimeofday' function. */
-#mesondefine HAVE_GETTIMEOFDAY
+#cmakedefine HAVE_GETTIMEOFDAY @HAVE_GETTIMEOFDAY@
 
 /* Define to 1 if you have the `getuid' function. */
-#mesondefine HAVE_GETUID
+#cmakedefine HAVE_GETUID @HAVE_GETUID@
 
 /* Define to 1 if you have the `gnutls_certificate_set_x509_system_trust'
    function. */
-#mesondefine HAVE_GNUTLS_CERTIFICATE_SET_X509_SYSTEM_TRUST
+#cmakedefine HAVE_GNUTLS_CERTIFICATE_SET_X509_SYSTEM_TRUST @HAVE_GNUTLS_CERTIFICATE_SET_X509_SYSTEM_TRUST@
 
 /* Define to 1 if you have the `gnutls_priority_set_direct' function. */
-#mesondefine HAVE_GNUTLS_PRIORITY_SET_DIRECT
+#cmakedefine HAVE_GNUTLS_PRIORITY_SET_DIRECT @HAVE_GNUTLS_PRIORITY_SET_DIRECT@
 
 /* Define to 1 if you have the <gpm.h> header file. */
-#mesondefine HAVE_GPM_H
+#cmakedefine HAVE_GPM_H @HAVE_GPM_H@
 
 /* Define to 1 if you have the `herror' function. */
-#mesondefine HAVE_HERROR
+#cmakedefine HAVE_HERROR @HAVE_HERROR@
 
 /* Define if you have the iconv() function. */
-#mesondefine HAVE_ICONV
+#cmakedefine HAVE_ICONV @HAVE_ICONV@
 
 /* Define to 1 if you have the <idn2.h> header file. */
-#mesondefine HAVE_IDN2_H
+#cmakedefine HAVE_IDN2_H @HAVE_IDN2_H@
 
 /* Define to 1 if you have the <ifaddrs.h> header file. */
-#mesondefine HAVE_IFADDRS_H
+#cmakedefine HAVE_IFADDRS_H @HAVE_IFADDRS_H@
 
 /* Define to 1 if you have the `index' function. */
-#mesondefine HAVE_INDEX
+#cmakedefine HAVE_INDEX @HAVE_INDEX@
 
 /* Define to 1 if you have the `inet_ntop' function. */
-#mesondefine HAVE_INET_NTOP
+#cmakedefine HAVE_INET_NTOP @HAVE_INET_NTOP@
 
 /* Define to 1 if you have the `inet_pton' function. */
-#mesondefine HAVE_INET_PTON
+#cmakedefine HAVE_INET_PTON @HAVE_INET_PTON@
 
 /* Define if you have int32_t */
-#mesondefine HAVE_INT32_T
+#cmakedefine HAVE_INT32_T @HAVE_INT32_T@
 
 /* Define to 1 if you have the <inttypes.h> header file. */
-#mesondefine HAVE_INTTYPES_H
+#cmakedefine HAVE_INTTYPES_H @HAVE_INTTYPES_H@
 
 /* Define to 1 if you have the <io.h> header file. */
-#mesondefine HAVE_IO_H
+#cmakedefine HAVE_IO_H @HAVE_IO_H@
 
 /* Define to 1 if you have the `isdigit' function. */
-#mesondefine HAVE_ISDIGIT
+#cmakedefine HAVE_ISDIGIT @HAVE_ISDIGIT@
 
 /* Define to 1 if you have the `kill' function. */
-#mesondefine HAVE_KILL
+#cmakedefine HAVE_KILL @HAVE_KILL@
 
 /* Define if you have <langinfo.h> and nl_langinfo(CODESET). */
-#mesondefine HAVE_LANGINFO_CODESET
+#cmakedefine HAVE_LANGINFO_CODESET @HAVE_LANGINFO_CODESET@
 
 /* Define to 1 if you have the <lauxlib.h> header file. */
-#mesondefine HAVE_LAUXLIB_H
+#cmakedefine HAVE_LAUXLIB_H @HAVE_LAUXLIB_H@
 
 /* Define if your <locale.h> file defines LC_MESSAGES. */
-#mesondefine HAVE_LC_MESSAGES
+#cmakedefine HAVE_LC_MESSAGES @HAVE_LC_MESSAGES@
 
 /* Define to 1 if you have the `ev' library (-lev). */
-#mesondefine HAVE_LIBEV
+#cmakedefine HAVE_LIBEV
 
 /* Define to 1 if you have the `event' library (-levent). */
-#mesondefine HAVE_LIBEVENT
+#cmakedefine HAVE_LIBEVENT
 
 /* Define to 1 if you have the <libev/event.h> header file. */
-#mesondefine HAVE_LIBEV_EVENT_H
+#cmakedefine HAVE_LIBEV_EVENT_H
 
 /* Define to 1 if you have the <libgen.h> header file. */
-#mesondefine HAVE_LIBGEN_H
+#cmakedefine HAVE_LIBGEN_H @HAVE_LIBGEN_H@
 
 /* Define if you have long long */
-#mesondefine HAVE_LONG_LONG
+#cmakedefine HAVE_LONG_LONG @HAVE_LONG_LONG@
 
 /* Define to 1 if you have the <machine/console.h> header file. */
-#mesondefine HAVE_MACHINE_CONSOLE_H
+#cmakedefine HAVE_MACHINE_CONSOLE_H @HAVE_MACHINE_CONSOLE_H@
 
 /* Define to 1 if you have the <malloc.h> header file. */
-#mesondefine HAVE_MALLOC_H
+#cmakedefine HAVE_MALLOC_H @HAVE_MALLOC_H@
 
 /* Define to 1 if you have the `memfd_create' function. */
-#mesondefine HAVE_MEMFD_CREATE
+#cmakedefine HAVE_MEMFD_CREATE @HAVE_MEMFD_CREATE@
 
 /* Define to 1 if you have the `memmove' function. */
-#mesondefine HAVE_MEMMOVE
+#cmakedefine HAVE_MEMMOVE @HAVE_MEMMOVE@
 
 /* Define to 1 if you have the `mempcpy' function. */
-#mesondefine HAVE_MEMPCPY
+#cmakedefine HAVE_MEMPCPY @HAVE_MEMPCPY@
 
 /* Define to 1 if you have the `memrchr' function. */
-#mesondefine HAVE_MEMRCHR
+#cmakedefine HAVE_MEMRCHR @HAVE_MEMRCHR@
 
 /* Define to 1 if you have a working `mmap' system call. */
-#mesondefine HAVE_MMAP
+#cmakedefine HAVE_MMAP @HAVE_MMAP@
 
 /* Define if you have MouOpen() */
-#mesondefine HAVE_MOUOPEN
+#cmakedefine HAVE_MOUOPEN @HAVE_MOUOPEN@
 
 /* Define to 1 if you have the `mremap' function. */
-#mesondefine HAVE_MREMAP
+#cmakedefine HAVE_MREMAP @HAVE_MREMAP@
 
 /* Define to 1 if you have the `munmap' function. */
-#mesondefine HAVE_MUNMAP
+#cmakedefine HAVE_MUNMAP @HAVE_MUNMAP@
 
 /* Define to 1 if you have the <netdb.h> header file. */
-#mesondefine HAVE_NETDB_H
+#cmakedefine HAVE_NETDB_H @HAVE_NETDB_H@
 
 /* Define to 1 if you have the <netinet/in6_var.h> header file. */
-#mesondefine HAVE_NETINET_IN6_VAR_H
+#cmakedefine HAVE_NETINET_IN6_VAR_H @HAVE_NETINET_IN6_VAR_H@
 
 /* Define to 1 if you have the <netinet/in.h> header file. */
-#mesondefine HAVE_NETINET_IN_H
+#cmakedefine HAVE_NETINET_IN_H @HAVE_NETINET_IN_H@
 
 /* Define to 1 if you have the <netinet/in_system.h> header file. */
-#mesondefine HAVE_NETINET_IN_SYSTEM_H
+#cmakedefine HAVE_NETINET_IN_SYSTEM_H @HAVE_NETINET_IN_SYSTEM_H@
 
 /* Define to 1 if you have the <netinet/in_systm.h> header file. */
-#mesondefine HAVE_NETINET_IN_SYSTM_H
+#cmakedefine HAVE_NETINET_IN_SYSTM_H @HAVE_NETINET_IN_SYSTM_H@
 
 /* Define to 1 if you have the <netinet/ip.h> header file. */
-#mesondefine HAVE_NETINET_IP_H
+#cmakedefine HAVE_NETINET_IP_H @HAVE_NETINET_IP_H@
 
 /* Define to 1 if you have the <net/if.h> header file. */
-#mesondefine HAVE_NET_IF_H
+#cmakedefine HAVE_NET_IF_H @HAVE_NET_IF_H@
 
 /* Define to 1 if gettext has _nl_msg_cat_cntr */
-#mesondefine HAVE_NL_MSG_CAT_CNTR
+#cmakedefine HAVE_NL_MSG_CAT_CNTR @HAVE_NL_MSG_CAT_CNTR@
 
 /* Define if you have off_t */
-#mesondefine HAVE_OFF_T
+#cmakedefine HAVE_OFF_T @HAVE_OFF_T@
 
 /* Define if you have the `open_memstream' function. */
-#mesondefine HAVE_OPEN_MEMSTREAM
+#cmakedefine HAVE_OPEN_MEMSTREAM @HAVE_OPEN_MEMSTREAM@
 
 /* Define to 1 if you have the `poll' function. */
-#mesondefine HAVE_POLL
+#cmakedefine HAVE_POLL @HAVE_POLL@
 
 /* Define to 1 if you have the <poll.h> header file. */
-#mesondefine HAVE_POLL_H
+#cmakedefine HAVE_POLL_H @HAVE_POLL_H@
 
 /* Define to 1 if you have the `popen' function. */
-#mesondefine HAVE_POPEN
+#cmakedefine HAVE_POPEN @HAVE_POPEN@
 
 /* Define to 1 if you have the `putenv' function. */
-#mesondefine HAVE_PUTENV
+#cmakedefine HAVE_PUTENV @HAVE_PUTENV@
 
 /* Define to 1 if you have the <pwd.h> header file. */
-#mesondefine HAVE_PWD_H
+#cmakedefine HAVE_PWD_H @HAVE_PWD_H@
 
 /* Define to 1 if you have the `raise' function. */
-#mesondefine HAVE_RAISE
+#cmakedefine HAVE_RAISE @HAVE_RAISE@
 
 /* Define to 1 ig you have the `RAND_add' function. */
-#mesondefine HAVE_RAND_ADD
+#cmakedefine HAVE_RAND_ADD @HAVE_RAND_ADD@
 
 /* Define to 1 if you have the `RAND_bytes' function. */
-#mesondefine HAVE_RAND_BYTES
+#cmakedefine HAVE_RAND_BYTES @HAVE_RAND_BYTES@
 
 /* Define to 1 if you have the `rb_errinfo' function. */
-#mesondefine HAVE_RB_ERRINFO
+#cmakedefine HAVE_RB_ERRINFO @HAVE_RB_ERRINFO@
 
 /* Define if you have _read_kbd() */
-#mesondefine HAVE_READ_KBD
+#cmakedefine HAVE_READ_KBD @HAVE_READ_KBD@
 
 /* Define if you have struct sockaddr_storage */
-#mesondefine HAVE_SA_STORAGE
+#cmakedefine HAVE_SA_STORAGE
 
 /* Define if you have _SC_PAGE_SIZE */
-#mesondefine HAVE_SC_PAGE_SIZE
+#cmakedefine HAVE_SC_PAGE_SIZE @HAVE_SC_PAGE_SIZE@
 
 /* Define to 1 if you have the `setenv' function. */
-#mesondefine HAVE_SETENV
+#cmakedefine HAVE_SETENV @HAVE_SETENV@
 
 /* Define to 1 if you have the `setlocale' function. */
-#mesondefine HAVE_SETLOCALE
+#cmakedefine HAVE_SETLOCALE @HAVE_SETLOCALE@
 
 /* Define to 1 if you have the `setpgid' function. */
-#mesondefine HAVE_SETPGID
+#cmakedefine HAVE_SETPGID @HAVE_SETPGID@
 
 /* Define to 1 if you have the `sigaction' function. */
-#mesondefine HAVE_SIGACTION
+#cmakedefine HAVE_SIGACTION @HAVE_SIGACTION@
 
 /* Define to 1 if you have the `snprintf' function. */
-#mesondefine HAVE_SNPRINTF
+#cmakedefine HAVE_SNPRINTF @HAVE_SNPRINTF@
 
 /* Define to 1 if you have the <stdint.h> header file. */
-#mesondefine HAVE_STDINT_H
+#cmakedefine HAVE_STDINT_H @HAVE_STDINT_H@
 
 /* Define to 1 if you have the `stpcpy' function. */
-#mesondefine HAVE_STPCPY
+#cmakedefine HAVE_STPCPY @HAVE_STPCPY@
 
 /* Define to 1 if you have the `strcasecmp' function. */
-#mesondefine HAVE_STRCASECMP
+#cmakedefine HAVE_STRCASECMP @HAVE_STRCASECMP@
 
 /* Define to 1 if you have the `strcasestr' function. */
-#mesondefine HAVE_STRCASESTR
+#cmakedefine HAVE_STRCASESTR @HAVE_STRCASESTR@
 
 /* Define to 1 if you have the `strchr' function. */
-#mesondefine HAVE_STRCHR
+#cmakedefine HAVE_STRCHR @HAVE_STRCHR@
 
 /* Define to 1 if you have the `strdup' function. */
-#mesondefine HAVE_STRDUP
+#cmakedefine HAVE_STRDUP @HAVE_STRDUP@
 
 /* Define to 1 if you have the `strerror' function. */
-#mesondefine HAVE_STRERROR
+#cmakedefine HAVE_STRERROR @HAVE_STRERROR@
 
 /* Define to 1 if you have the `strftime' function. */
-#mesondefine HAVE_STRFTIME
+#cmakedefine HAVE_STRFTIME @HAVE_STRFTIME@
 
 /* Define to 1 if you have the `strncasecmp' function. */
-#mesondefine HAVE_STRNCASECMP
+#cmakedefine HAVE_STRNCASECMP @HAVE_STRNCASECMP@
 
 /* Define to 1 if you have the `strptime' function. */
-#mesondefine HAVE_STRPTIME
+#cmakedefine HAVE_STRPTIME @HAVE_STRPTIME@
 
 /* Define to 1 if you have the `strstr' function. */
-#mesondefine HAVE_STRSTR
+#cmakedefine HAVE_STRSTR @HAVE_STRSTR@
 
 /* Define to 1 if you have the `strtoul' function. */
-#mesondefine HAVE_STRTOUL
+#cmakedefine HAVE_STRTOUL @HAVE_STRTOUL@
 
 /* Define to 1 if you have the <sys/consio.h> header file. */
-#mesondefine HAVE_SYS_CONSIO_H
+#cmakedefine HAVE_SYS_CONSIO_H @HAVE_SYS_CONSIO_H@
 
 /* Define to 1 if you have the <sys/cygwin.h> header file. */
-#mesondefine HAVE_SYS_CYGWIN_H
+#cmakedefine HAVE_SYS_CYGWIN_H @HAVE_SYS_CYGWIN_H@
 
 /* Define to 1 if you have the <sys/eventfd.h> header file. */
-#mesondefine HAVE_SYS_EVENTFD_H
+#cmakedefine HAVE_SYS_EVENTFD_H @HAVE_SYS_EVENTFD_H@
 
 /* Define to 1 if you have the <sys/fmutex.h> header file. */
-#mesondefine HAVE_SYS_FMUTEX_H
+#cmakedefine HAVE_SYS_FMUTEX_H @HAVE_SYS_FMUTEX_H@
 
 /* Define to 1 if you have the <sys/ioctl.h> header file. */
-#mesondefine HAVE_SYS_IOCTL_H
+#cmakedefine HAVE_SYS_IOCTL_H @HAVE_SYS_IOCTL_H@
 
 /* Define to 1 if you have the <sys/kd.h> header file */
-#mesondefine HAVE_SYS_KD_H
+#cmakedefine HAVE_SYS_KD_H @HAVE_SYS_KD_H@
 
 /* Define to 1 if you have the <sys/param.h> header file. */
-#mesondefine HAVE_SYS_PARAM_H
+#cmakedefine HAVE_SYS_PARAM_H @HAVE_SYS_PARAM_H@
 
 /* Define to 1 if you have the <sys/resource.h> header file. */
-#mesondefine HAVE_SYS_RESOURCE_H
+#cmakedefine HAVE_SYS_RESOURCE_H @HAVE_SYS_RESOURCE_H@
 
 /* Define to 1 if you have the <sys/select.h> header file. */
-#mesondefine HAVE_SYS_SELECT_H
+#cmakedefine HAVE_SYS_SELECT_H @HAVE_SYS_SELECT_H@
 
 /* Define to 1 if you have the <sys/socket.h> header file. */
-#mesondefine HAVE_SYS_SOCKET_H
+#cmakedefine HAVE_SYS_SOCKET_H @HAVE_SYS_SOCKET_H@
 
 /* Define to 1 if you have the <sys/sockio.h> header file. */
-#mesondefine HAVE_SYS_SOCKIO_H
+#cmakedefine HAVE_SYS_SOCKIO_H @HAVE_SYS_SOCKIO_H@
 
 /* Define to 1 if you have the <sys/time.h> header file. */
-#mesondefine HAVE_SYS_TIME_H
+#cmakedefine HAVE_SYS_TIME_H @HAVE_SYS_TIME_H@
 
 /* Define to 1 if you have the <sys/types.h> header file. */
-#mesondefine HAVE_SYS_TYPES_H
+#cmakedefine HAVE_SYS_TYPES_H @HAVE_SYS_TYPES_H@
 
 /* Define to 1 if you have the <sys/un.h> header file. */
-#mesondefine HAVE_SYS_UN_H
+#cmakedefine HAVE_SYS_UN_H @HAVE_SYS_UN_H@
 
 /* Define to 1 if you have the <sys/utsname.h> header file. */
-#mesondefine HAVE_SYS_UTSNAME_H
+#cmakedefine HAVE_SYS_UTSNAME_H @HAVE_SYS_UTSNAME_H@
 
 /* Define to 1 if you have <sys/wait.h> that is POSIX.1 compatible. */
-#mesondefine HAVE_SYS_WAIT_H
+#cmakedefine HAVE_SYS_WAIT_H @HAVE_SYS_WAIT_H@
 
 /* Define to 1 if you have the <termios.h> header file. */
-#mesondefine HAVE_TERMIOS_H
+#cmakedefine HAVE_TERMIOS_H @HAVE_TERMIOS_H@
 
 /* Define to 1 if you have the <term.h> header file. */
-#mesondefine HAVE_TERM_H
+#cmakedefine HAVE_TERM_H @HAVE_TERM_H@
 
 /* Define to 1 if you have the `timegm' function. */
-#mesondefine HAVE_TIMEGM
+#cmakedefine HAVE_TIMEGM @HAVE_TIMEGM@
 
 /* Define to 1 if you have the `tsearch' function. */
-#mesondefine HAVE_TSEARCH
+#cmakedefine HAVE_TSEARCH @HAVE_TSEARCH@
 
 /* Define if you have typeof */
-#mesondefine HAVE_TYPEOF
+#cmakedefine HAVE_TYPEOF @HAVE_TYPEOF@
 
 /* Define if you have uint16_t */
-#mesondefine HAVE_UINT16_T
+#cmakedefine HAVE_UINT16_T @HAVE_UINT16_T@
 
 /* Define if you have uint32_t */
-#mesondefine HAVE_UINT32_T
+#cmakedefine HAVE_UINT32_T @HAVE_UINT32_T@
 
 /* Define to 1 if you have the `uname' function. */
-#mesondefine HAVE_UNAME
+#cmakedefine HAVE_UNAME @HAVE_UNAME@
 
 /* Define to 1 if you have the <unistd.h> header file. */
-#mesondefine HAVE_UNISTD_H
+#cmakedefine HAVE_UNISTD_H @HAVE_UNISTD_H@
 
 /* Define to 1 if you have the `unsetenv' function. */
-#mesondefine HAVE_UNSETENV
+#cmakedefine HAVE_UNSETENV @HAVE_UNSETENV@
 
 /* Define if you have variadic macros */
-#mesondefine HAVE_VARIADIC_MACROS
+#cmakedefine HAVE_VARIADIC_MACROS @HAVE_VARIADIC_MACROS@
 
 /* Define to 1 if you have the `vasprintf' function. */
-#mesondefine HAVE_VASPRINTF
+#cmakedefine HAVE_VASPRINTF @HAVE_VASPRINTF@
 
 /* Define to 1 if you have the `vsnprintf' function. */
-#mesondefine HAVE_VSNPRINTF
+#cmakedefine HAVE_VSNPRINTF @HAVE_VSNPRINTF@
 
 /* Define to 1 if you have the <wchar.h> header file. */
-#mesondefine HAVE_WCHAR_H
+#cmakedefine HAVE_WCHAR_H @HAVE_WCHAR_H@
 
 /* Define to 1 if you have the <wctype.h> header file. */
-#mesondefine HAVE_WCTYPE_H
+#cmakedefine HAVE_WCTYPE_H @HAVE_WCTYPE_H@
 
 /* Define to 1 if you have the <windows.h> header file. */
-#mesondefine HAVE_WINDOWS_H
+#cmakedefine HAVE_WINDOWS_H @HAVE_WINDOWS_H@
 
 /* Define to 1 if you have the <winsock2.h> header file. */
-#mesondefine HAVE_WINSOCK2_H
+#cmakedefine HAVE_WINSOCK2_H @HAVE_WINSOCK2_H@
 
 /* Define to 1 if you have the <ws2tcpip.h> header file. */
-#mesondefine HAVE_WS2TCPIP_H
+#cmakedefine HAVE_WS2TCPIP_H @HAVE_WS2TCPIP_H@
 
 /* Define if you have X11 for restoring window titles */
-#mesondefine HAVE_X11
+#cmakedefine HAVE_X11
 
 /* Define to 1 if you have the `__argz_count' function. */
-#mesondefine HAVE___ARGZ_COUNT
+#cmakedefine HAVE___ARGZ_COUNT @HAVE___ARGZ_COUNT@
 
 /* Define to 1 if you have the `__argz_next' function. */
-#mesondefine HAVE___ARGZ_NEXT
+#cmakedefine HAVE___ARGZ_NEXT @HAVE___ARGZ_NEXT@
 
 /* Define to 1 if you have the `__argz_stringify' function. */
-#mesondefine HAVE___ARGZ_STRINGIFY
+#cmakedefine HAVE___ARGZ_STRINGIFY @HAVE___ARGZ_STRINGIFY@
 
 /* Define to 1 if you have the `mkstemps' function. */
-#mesondefine HAVE_MKSTEMPS
+#cmakedefine HAVE_MKSTEMPS @HAVE_MKSTEMPS@
 
 /* Define to 1 if you have `typeof` */
-#mesondefine HAVE_TYPEOF
+#cmakedefine HAVE_TYPEOF @HAVE_TYPEOF@
 
 /* Define to 1 if you have `XML_GetCurrentLineNumber64' function. */
-#mesondefine HAVE_XML_GETCURRENTLINENUMBER64
+#cmakedefine HAVE_XML_GETCURRENTLINENUMBER64 @HAVE_XML_GETCURRENTLINENUMBER64@
 
 /* Define as const if the declaration of iconv() needs const. */
-#mesondefine ICONV_CONST
+#cmakedefine ICONV_CONST
 
 /* libcss version */
 #define LIBCSS_VERSION "@LIBCSS_VERSION@"

@@ -80,9 +80,9 @@ see http://bugzilla.elinks.cz/show_bug.cgi?id=742[bug 742].
 Installing ELinks
 ^^^^^^^^^^^^^^^^^
 
-Follow the instructions for building ELinks (it is the standard
-`./configure; make; make install` procedure).  During the configure
-step make sure that Lua has been detected on your system.
+Follow the instructions for building ELinks, passing the pkg-config name of
+your Lua package to CMake, for example `-DELINKS_LUAPKG=lua5.4`.  During the
+configure step make sure that Lua has been detected on your system.
 
 
 Running ELinks with Lua

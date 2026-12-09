@@ -3,11 +3,7 @@ Elinks installation guidelines
 
   Quick guide for the impatient:
 
-	meson setup builddir && cd builddir && meson compile && meson install
-
-  Alternatively, instead of meson:
-
-	./configure && make && make install
+	cmake -S . -B build && cmake --build build && cmake --install build
 
   Check out the bottom of this file if you're upgrading from Links or an older
 ELinks! And be sure to look at doc/ecmascript.txt if you want (experimental)
@@ -39,29 +35,17 @@ submit the newer version.
 
   The compilation itself looks like:
 
-  Unix - just doing:
+  ELinks is built with CMake (3.20 or newer) and GCC:
 
-	 $ meson setup build
-	 $ meson compile -C build
+	 $ cmake -S . -B build
+	 $ cmake --build build
 
-	 should be enough.
-
-  OS/2 - you can use ./autogen.sh && ./configure.
-
-	 The only supported compiler is EMX, you probably won't be able to
-	 compile it with anything else.
-
-	 Configure under OS/2 needs to know paths to gcc, make and bash.
-	 Set (for example):
-
-	 SET HOSTTYPE=i586
-	 SET MACHTYPE=i586-pc-os2
-	 SET CONFIG_SHELL=d:/prg/gnu/bin/bash.exe
-	 SET CC=d:/prg/emx/bin/gcc.exe
-	 SET MAKE=d:/prg/emx/bin/make.exe
-	 SET EMXOPT=-h100
-
-  DOS, Windows - port it by yourself.
+  Features are selected with -DELINKS_<FEATURE>=ON/OFF options, for example
+  -DELINKS_GOPHER=ON or -DELINKS_LIBCURL=OFF.  The full list, with defaults,
+  is in cmake/ElinksOptions.cmake; "cmake -LH build" lists them too.  Unit
+  tests are enabled with -DELINKS_TEST=ON and run with "ctest --test-dir build".
+  Installation directories use the standard GNUInstallDirs variables, e.g.
+  -DCMAKE_INSTALL_PREFIX=/usr or -DCMAKE_INSTALL_DOCDIR=share/doc/elinks.
 
   Usually, even after strip, the ELinks binary can measure a lot, but you can
 radically reduce the resulting binary size by throwing out stuff you don't like.
@@ -74,15 +58,7 @@ Detailed discussion of reducing the executable size can be found in
 
   Ok, now let's install it:
 
-  Unix - # meson install -C build
-
-  OS/2 -
-	Copy file elinks.exe somewhere to your path or create CMD file that runs
-	elinks.
-
-	 WARNING: EMX has a nasty limit on open files.  Links will work badly or
-	 won't work with the default settings.  Set the variable EMXOPT=-h100
-	 before you run links.
+	# cmake --install build
 
   Now, check the contrib/ directory again.  There may be some useful config
 file examples there, along with few support tools and some Lua scripts - you
@@ -105,7 +81,7 @@ they like to have everything legally perfect (like the Debian people ;-).
 
   As a semi-solution to this problem, GNUTLS support was introduced; if you want
 to distribute ELinks executables with HTTPS support, compile ELinks with the
--Dgnutls=true meson option (assuming that you have GNUTLS 1.2.0 installed;
+-DELINKS_GNUTLS=ON -DELINKS_OPENSSL=OFF CMake options (assuming that you have GNUTLS 1.2.0 installed;
 we can't say about later versions since GNUTLS people seem to have strange taste
 wrt. backwards compatibility).
 

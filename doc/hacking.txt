@@ -696,15 +696,14 @@ cp -a elinks/ elinks+mysuperfeature/
 cd elinks+mysuperfeature/
 *clap clap*
 *clickety clickey*
-make
-./elinks -no-connect
+cmake --build build
+./build/src/elinks -no-connect
 *goto clap*
 cd ..
 diff -ru elinks/ elinks+mysuperfeature/ >elinks-mysuperfeature.patch
 -------------------------------------------------------------------------------
 
-Please manually remove any bloat like changes in ./configure, whitespace
-changes etc. ;-).
+Please manually remove any bloat like whitespace changes etc. ;-).
 
 We also accept output from `git diff` :).  The statement about bloat
 removing above still applies.
@@ -722,14 +721,14 @@ breaking it to the "thinnest" possible level where the change is still
 sufficiently self-contained.
 
 
-Advantages of `--enable-debug` configure option
------------------------------------------------
+Advantages of the `-DELINKS_WITHDEBUG=ON` CMake option
+------------------------------------------------------
 
 Since ELinks 0.4pre11, a memory debugger can be enabled using the
-`--enable-debug` configure script option.  It may help to find memleaks and more
+`-DELINKS_WITHDEBUG=ON` CMake option.  It may help to find memleaks and more
 which is why everybody concerned with ELinks develepment should use it:
 
-In 0.5 versions `--enable-debug` add some fancy things:
+In 0.5 versions the debug build adds some fancy things:
 - many data integrity checking (see `lists.h`)
 - hotkey debugging: especially cool for translators, it highlights redundant
   hotkeys in a menu.  (See also po/perl/README.)
@@ -740,7 +739,7 @@ In 0.5 versions `--enable-debug` add some fancy things:
 - and more...
 
 Before sending a patch, always try to compile and test it with
-`--enable-debug`, then in normal mode, then in `--fast-mem` mode. If it fails
+`-DELINKS_WITHDEBUG=ON`, then in normal mode, then with `-DELINKS_FASTMEM=ON`. If it fails
 to compile or execute in one of these modes, then rework it.
 
 

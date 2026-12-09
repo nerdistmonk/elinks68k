@@ -92,7 +92,7 @@ static void free_options_tree(LIST_OF(struct option) *, int recursive);
 #define bad_punct(c) (c != ')' && c != '>' && !isquote(c) && ispunct(c))
 
 static void
-check_caption(char *caption)
+check_caption(const char *caption)
 {
 	ELOG
 	int len;
@@ -121,7 +121,7 @@ check_caption(char *caption)
 #undef bad_punct
 
 static void
-check_description(char *desc)
+check_description(const char *desc)
 {
 	ELOG
 	int len;

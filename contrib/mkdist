@@ -110,15 +110,15 @@ printf "%s\n" "$commit" > "$tmpdir/elinks/git-commit-id"
 
 (set -e
  cd -- "$tmpdir/elinks"
- ./autogen.sh
- mkdir build
- cd build
  # Enable lots of features so that their options will appear in elinks
  # --config-help and doc/html/elinks.conf.5.html.
- ../configure --enable-bittorrent --enable-cgi --enable-fsp --enable-nntp
- make -C po
- mv po/*.gmo ../po/
- mv contrib/elinks.spec ../contrib/
+ cmake -S . -B build -DELINKS_BITTORRENT=ON -DELINKS_CGI=ON -DELINKS_FSP=ON -DELINKS_NNTP=ON
+ cmake --build build --target elinks-gmo
+ for mo in build/po/*/LC_MESSAGES/elinks.mo; do
+	lang=${mo#build/po/}
+	mv -- "$mo" "po/${lang%%/*}.gmo"
+ done
+ mv build/contrib/elinks.spec contrib/
 ) || exit 1
 
 if [ -n "$docdir" ]; then
@@ -128,16 +128,16 @@ if [ -n "$docdir" ]; then
 	# mkdir doc/pdf
 	# cp "$docdir"/*.pdf doc/pdf
 else
-	make -C "$tmpdir/elinks/build"
-	make -C "$tmpdir/elinks/build/doc" html
+	cmake --build "$tmpdir/elinks/build"
+	cmake --build "$tmpdir/elinks/build" --target html
 	mkdir -- "$tmpdir/elinks/doc/html"
 	mv -- "$tmpdir/elinks/build/doc"/*.html* "$tmpdir/elinks/doc/html/"
 	# <http://translationproject.org/html/maintainers.html>:
 	# "this tarball should contain an up to date POT file."
-	# Build that here.  The Makefile also creates potfiles.list
-	# in the source directory; that one we don't need.
+	# Build that here.  This also creates potfiles.list in the
+	# source directory; that one we don't need.
 	# Use rm -f so it's not an error if the file is not there.
-	make -C "$tmpdir/elinks/build/po" ../../po/elinks.pot
+	cmake --build "$tmpdir/elinks/build" --target generate-pot
 	rm -f -- "$tmpdir/elinks/po/potfiles.list"
 fi
 

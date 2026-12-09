@@ -18,9 +18,20 @@
 ## Prerequisites
 
 - Retro68 built for m68k **with Universal Interfaces 3.4** (from MPW 3.5 GM; user must supply, not redistributable).
+  - Use upstream `autc04/Retro68` (active, GCC 16.1.0 as of Dec 2026). None of its forks
+    is ahead in any useful way (checked Dec 2026). Upstream has `install-universal-interfaces.sh`.
+  - Supplied: `mpw-gm.img_0.bin` is MacBinary NDIF with ADC-compressed chunks; decode it to
+    raw HFS first (hfsutils cannot read it directly). It contains Universal Interfaces 3.4:
+    `OpenTransport.h`, `OpenTptInternet.h`, `MacTCP.h`, plus 68k `OpenTransport.o`,
+    `OpenTptInet.o` and `OpenTransportApp.o`.
 - Test machine: emulator (68030 + FPU, System 7.6.1, Open Transport 1.1.2+) and/or a real IIci.
   Always quit via **Special > Shut Down** in the guest; never kill the emulator.
+  - Supplied: `IICI.rom` (512 KB) and `Q650.rom` (1 MB, Quadra 650) ROMs, and a 1.5 GB
+    bootable Mac OS 7.6.1 disk (`system7c`) with Open Transport, TCP/IP and CFM-68K installed.
 - BearSSL source (MIT) vendored or fetched by CMake.
+- Linux build of the default options needs NetSurf libcss/libdom (+ libwapcaplet,
+  libparserutils, libhubbub), which Ubuntu does not package; build them from source
+  (github.com/netsurf-browser) or configure with `-DELINKS_LIBCSS=OFF`.
 
 ## Architecture
 
@@ -90,6 +101,28 @@ stated Mac check.
 - Exit: Linux build with default options equals Meson build output (feature list in
   `about:` / `elinks --version`), warning-free, tests pass.
 
+Status: done.
+- Layout: `CMakeLists.txt`, `cmake/ElinksOptions.cmake` (options: Meson name upper-cased,
+  `-`→`_`, `ELINKS_` prefix; `docdir` → `CMAKE_INSTALL_DOCDIR`),
+  `cmake/ElinksHelpers.cmake`, `ElinksSystemChecks`, `ElinksDependencies`,
+  `ElinksFunctionChecks`; per-directory `CMakeLists.txt` add sources with
+  `target_sources(elinks …)`. `config2.h.in` now uses `#cmakedefine`.
+- Verified against Meson (reference worktree) for default, near-maximal, minimal, JS
+  (mujs + external gettext + libevent) and static option sets: identical `config.h`,
+  source lists, `NEEDED` libraries, feature lists and test results; default install
+  tree identical including docs and `.mo` files.
+- Warning fixes needed for "warning-free in every config": `vernum.c` (`-Wdate-time`),
+  `download.c` (unused label), `options.c` (const), `kbd.c`/`sixel2.cpp` (unused),
+  test programs get the same `-Wno-address`/`-fno-strict-aliasing` as `elinks`.
+- Bugs found and fixed: libev + memcount did not compile (`select.c` guard);
+  `withdebug` did not link (`protocol/map.cpp` include order); mujs `URLSearchParams`
+  wrote into the engine's string (`qs_parse` on a `const` buffer, confirmed in gdb).
+- Remaining non-code warnings: doxygen messages, and glibc's static-NSS linker notes in
+  `ELINKS_STATIC` builds (same under Meson).
+- Windows/DOS build infrastructure (`cross/`, `docker/win*`, `docker/djgpp`,
+  `contrib/win32`, `doc/tools/elinks_{wine,dos}.py`) deleted; `src/osdep/{dos,win32}`
+  sources kept. Docs cannot be built when cross-compiling (Mac build uses `ELINKS_DOC=OFF`).
+
 ### M1 — Trimmed feature profile (Linux)
 - CMake preset `macos-min`: only the agreed protocols, no JS, no scripting, no curl,
   no OpenSSL/GnuTLS, no interlink.
@@ -128,11 +161,13 @@ stated Mac check.
 
 ## Risks / open items
 
-- **Universal Interfaces availability** is a hard dependency for OT.
+- **Universal Interfaces availability** is a hard dependency for OT. Resolved: the user
+  supplied MPW 3.5 GM with Universal Interfaces 3.4.
 - BearSSL handshake speed on a 25 MHz 68030 (RSA-2048 verify, ECDHE) — measure in M2/M6.
 - Modern pages and memory: ELinks DOM/document size on 8–16 MB machines.
 - C++17 sources (`src/protocol/map.cpp`, `src/terminal/map.cpp`, `src/util/memcount.cpp`)
   need Retro68's libstdc++; consider replacing if code size is a problem.
-- Upstream merges: build changes from upstream must be hand-ported to CMake.
+- Upstream merges: upstream ELinks still uses Meson; build changes from upstream must be
+  hand-ported to CMake (map new `meson.build` sources and options to the CMake files).
 - Retro68 libc gaps (e.g. `select`, `poll`, `sockets`, `mmap`, `getpwuid`, `locale`):
   inventory in M3.

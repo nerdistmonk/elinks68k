@@ -1,0 +1,5 @@
+add_subdirectory(docbook)
+add_subdirectory(html)
+add_subdirectory(rss)
+add_subdirectory(xbel)
+target_sources(elinks PRIVATE dump.c parser.c scanner.c sgml.c)

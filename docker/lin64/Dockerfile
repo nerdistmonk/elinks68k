@@ -11,7 +11,7 @@ FROM debian:latest
 
 # prepare system - commond base for all platforms
 RUN apt-get update && apt-get -y install bash \
-  rsync vim screen git make automake
+  rsync vim screen git make automake cmake ninja-build pkg-config
 
 # [*] get sources and req libs
 RUN cd /root && git clone https://github.com/bellard/quickjs && cd /root && git clone https://github.com/libxmlplusplus/libxmlplusplus && cd /root && apt-get install -y libxml2-dev g++

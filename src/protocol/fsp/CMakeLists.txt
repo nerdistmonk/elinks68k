@@ -1,0 +1,5 @@
+if(CONFIG_FSP2)
+	target_sources(elinks PRIVATE fsp2.c lock.c)
+else()
+	target_sources(elinks PRIVATE fsp.c)
+endif()

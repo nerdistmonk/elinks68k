@@ -31,17 +31,16 @@ On Arch Linux, run the following:
 
 SpiderMonkey is disabled by default, enable it like this:
 
-	$ meson build -Dspidermonkey=true
+	$ cmake -S . -B build -DELINKS_SPIDERMONKEY=ON
 
-Check for the following line in the features summary:
+Check for a line like the following in the CMake output:
 
-	Run-time dependency mozjs-128 found: YES 128.5.0
+	-- Dependency mozjs-140: found 140.x.y
 
 Then run:
 
-	$ cd build/
-	$ ninja
-	$ sudo ninja install
+	$ cmake --build build
+	$ sudo cmake --install build
 
 Enjoy.
 
@@ -84,8 +83,8 @@ how to implement missing bits.
 
 By, tests I mean:
 
-	meson ... -Dtest=true ...
-	ninja test
+	cmake ... -DELINKS_TEST=ON ...
+	ctest --test-dir build
 
 There as some assertions in these tests. Small subset of DOM HTML is "covered".
 If you have some knowledge of these engines, you can help.

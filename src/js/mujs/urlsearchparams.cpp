@@ -274,8 +274,11 @@ parse_text(std::vector<std::string>* map, const char *str)
 		return;
 	}
 
+	/* qs_parse() modifies its input, so parse a copy rather than the
+	 * engine-owned string. */
+	std::string copy(str);
 	char *kvpairs[1024];
-	int i = qs_parse(str, kvpairs, 1024);
+	int i = qs_parse(&copy[0], kvpairs, 1024);
 	int j;
 
 	for (j = 0; j < i; j++) {

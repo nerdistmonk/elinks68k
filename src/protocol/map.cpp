@@ -2,10 +2,10 @@
 #include "config.h"
 #endif
 
+#include "elinks.h"
+
 #include "protocol/map.h"
 #include "util/string.h"
-
-#include "elinks.h"
 
 #include <list>
 #include <map>

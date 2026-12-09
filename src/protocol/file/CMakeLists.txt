@@ -1,0 +1,11 @@
+if(CONFIG_CGI)
+	target_sources(elinks PRIVATE cgi.c)
+endif()
+if(CONFIG_DGI)
+	target_sources(elinks PRIVATE dgi.c)
+endif()
+target_sources(elinks PRIVATE file.c)
+
+if(CONFIG_MAILCAP)
+	target_sources(elinks PRIVATE mailcap.c)
+endif()

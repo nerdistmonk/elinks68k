@@ -60,42 +60,34 @@ provide good rock-solid releases inside stable branches.
 
 %build
 
-#
-# if you just checkout the source and make a tarball from it uncomment
-# the following line
-#
-# ./autogen.sh
+%cmake \
+%{?debug:	-DELINKS_WITHDEBUG=ON} \
+%{!?debug:	-DELINKS_FASTMEM=ON} \
+%{!?_without_x:	-DELINKS_X=ON} \
+%{!?_without_lua:	-DELINKS_LUAPKG=lua} \
+%{?_without_zlib:	-DELINKS_ZLIB=OFF} \
+%{!?_without_bzlib:	-DELINKS_BZLIB=ON} \
+%{?_without_gpm:	-DELINKS_GPM=OFF} \
+%{?_without_openssl:	-DELINKS_OPENSSL=OFF} \
+%{?_with_guile:	-DELINKS_GUILE=ON} \
+%{?_with_perl:	-DELINKS_PERL=ON} \
+%{?_without_leds:	-DELINKS_LEDS=OFF} \
+%{!?_without_256:	-DELINKS_256_COLORS=ON} \
+%{!?_without_smb:	-DELINKS_SMB=ON} \
+%{!?_without_cgi:	-DELINKS_CGI=ON} \
+%{!?_without_spidermonkey:	-DELINKS_SPIDERMONKEY=ON} \
+	-DELINKS_EXMODE=ON \
+	-DELINKS_HTML_HIGHLIGHT=ON \
+	-DELINKS_GOPHER=ON \
+	-DELINKS_FINGER=ON \
+	-DELINKS_NNTP=ON
 
-%configure \
-%{?debug:	--enable-debug} \
-%{!?debug:	--enable-fastmem} \
-%{?_without_x: --without-x} \
-%{?_without_lua: --without-lua} \
-%{?_without_zlib: --without-zlib} \
-%{?_without_bzlib: --without-bzlib} \
-%{?_without_gpm: --without-gpm} \
-%{?_without_openssl: --without-openssl} \
-%{?_with_guile: --with-guile} \
-%{?_with_perl: --with-perl} \
-%{?_without_lua: --without-lua} \
-%{!?_without_leds: --enable-leds} \
-%{!?_without_256:	--enable-256-colors} \
-%{?_without_smb: --disable-smb} \
-%{!?_without_cgi: --enable-cgi} \
-	--enable-exmode \
-	--enable-html-highlight \
-	--enable-gopher \
-	--enable-finger \
-	--enable-nntp \
-%{?_without_spidermonkey: --without-spidermonkey}
-
-
-%{__make}
+%cmake_build
 
 
 %install
 rm -rf $RPM_BUILD_ROOT
-%{__make} install DESTDIR=$RPM_BUILD_ROOT
+%cmake_install
 install -d $RPM_BUILD_ROOT/%{_defaultdocdir}/%{name}/{contrib,conv,lua,guile,perl}
 install \
 	AUTHORS* BUGS* ChangeLog* COPYING* README* SITES* TODO* THANKS* \

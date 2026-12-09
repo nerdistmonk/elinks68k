@@ -1,0 +1,61 @@
+add_executable(elinks vernum.c)
+
+set_source_files_properties(vernum.c PROPERTIES
+	COMPILE_DEFINITIONS "BUILD_ID=\"${ELINKS_BUILD_ID}\"")
+
+if(CONFIG_BOOKMARKS)
+	add_subdirectory(bookmarks)
+endif()
+if(CONFIG_COOKIES)
+	add_subdirectory(cookies)
+endif()
+if(CONFIG_DOM)
+	add_subdirectory(dom)
+endif()
+if(CONFIG_ECMASCRIPT)
+	add_subdirectory(js)
+endif()
+if(CONFIG_FORMHIST)
+	add_subdirectory(formhist)
+endif()
+if(CONFIG_GLOBHIST)
+	add_subdirectory(globhist)
+endif()
+if(CONFIG_SCRIPTING)
+	add_subdirectory(scripting)
+endif()
+
+add_subdirectory(bfu)
+add_subdirectory(cache)
+add_subdirectory(config)
+add_subdirectory(dialogs)
+add_subdirectory(document)
+add_subdirectory(encoding)
+add_subdirectory(intl)
+add_subdirectory(main)
+add_subdirectory(mime)
+add_subdirectory(network)
+add_subdirectory(osdep)
+add_subdirectory(protocol)
+add_subdirectory(session)
+add_subdirectory(terminal)
+add_subdirectory(util)
+add_subdirectory(viewer)
+
+target_include_directories(elinks PRIVATE
+	${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR}
+	${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+
+target_compile_definitions(elinks PRIVATE HAVE_CONFIG_H)
+target_compile_options(elinks PRIVATE ${ELINKS_EXTRA_FLAGS}
+	"$<$<COMPILE_LANGUAGE:CXX>:${ELINKS_EXTRA_CXX_FLAGS}>")
+target_link_libraries(elinks PRIVATE ${ELINKS_DEPS})
+
+if(ELINKS_STATIC)
+	target_link_options(elinks PRIVATE -static)
+endif()
+if(ELINKS_TCC_LIB)
+	target_link_libraries(elinks PRIVATE ${ELINKS_TCC_LIB})
+endif()
+
+install(TARGETS elinks RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

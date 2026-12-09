@@ -900,7 +900,7 @@ enable_libevent(void)
 		return;
 #endif
 
-#if !defined(EVENT__DISABLE_MM_REPLACEMENT) && defined(CONFIG_MEMCOUNT)
+#if !defined(EVENT__DISABLE_MM_REPLACEMENT) && defined(CONFIG_MEMCOUNT) && defined(CONFIG_LIBEVENT)
 	event_set_mem_functions(el_libevent_malloc, el_libevent_realloc, el_libevent_free);
 #endif
 
