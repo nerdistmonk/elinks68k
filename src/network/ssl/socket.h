@@ -15,6 +15,11 @@ ssize_t ssl_write(struct socket *socket, char *data, int len);
 ssize_t ssl_read(struct socket *socket, char *data, int len);
 int ssl_close(struct socket *socket);
 
+#ifdef CONFIG_BEARSSL
+/* Whether decrypted data is waiting inside the TLS engine. */
+int ssl_pending(struct socket *socket);
+#endif
+
 #endif
 
 #ifdef __cplusplus

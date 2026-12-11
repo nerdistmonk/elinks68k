@@ -1030,6 +1030,25 @@ read_select(struct socket *socket)
 		rb->freespace -= rd;
 		assert(rb->freespace >= 0);
 
+#ifdef CONFIG_BEARSSL
+		if (socket->ssl) {
+			struct socket_weak_ref ref;
+
+			ref.socket = socket;
+			add_to_list(socket_weak_refs, &ref);
+			rb->done(socket, rb);
+			del_from_list(&ref);
+
+			/* Data already decrypted by the TLS engine does not
+			 * make the socket readable again, so hand it over now
+			 * if the reader still waits for more. */
+			if (ref.socket && ssl_pending(socket)
+			    && get_handler(socket->fd, SELECT_HANDLER_READ)
+			       == (select_handler_T) read_select)
+				read_select(socket);
+			break;
+		}
+#endif
 		rb->done(socket, rb);
 	}
 }

@@ -1,4 +1,7 @@
 target_sources(elinks PRIVATE match-hostname.c ssl.c socket.c)
+if(CONFIG_BEARSSL)
+	target_sources(elinks PRIVATE bearssl-ta.c)
+endif()
 if(ELINKS_TEST)
 	add_subdirectory(test)
 endif()

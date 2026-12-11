@@ -97,6 +97,9 @@
 /* Define if you want: Global history support */
 #cmakedefine CONFIG_GLOBHIST
 
+/* Define if you want: BearSSL support */
+#cmakedefine CONFIG_BEARSSL
+
 /* Define if you want: GNUTLS support */
 #cmakedefine CONFIG_GNUTLS
 

@@ -64,6 +64,10 @@ elseif(CONFIG_GNUTLS)
 	elinks_pkg(GCRYPT libgcrypt REQUIRED)
 	elinks_use(GNUTLS)
 	elinks_use(GCRYPT)
+elseif(CONFIG_BEARSSL)
+	add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/bearssl"
+		"${PROJECT_BINARY_DIR}/third_party/bearssl")
+	list(APPEND ELINKS_DEPS bearssl)
 endif()
 
 if(CONFIG_GSSAPI)

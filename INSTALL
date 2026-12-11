@@ -96,6 +96,13 @@ recommended to the users to give OpenSSL strong preference whenever possible.
 (Just to show the GNU ideologists how silly can they sometimes be, if not
 anything else. ;-)
 
+  BearSSL (MIT licensed) is bundled in third_party/bearssl and needs no
+external library: use -DELINKS_BEARSSL=ON -DELINKS_OPENSSL=OFF.  It trusts a
+built-in copy of Mozilla's root certificates (regenerate it with
+contrib/mk-bearssl-ta.sh) unless connection.ssl.trusted_ca_file names a PEM
+file.  It supports TLS up to 1.2, has no client certificates, and does not
+check gemini certificates.  It is the TLS backend of the 68k Mac OS port.
+
 
 ##########
 

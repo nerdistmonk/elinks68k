@@ -49,8 +49,9 @@ brotli			|For brotli compressed documents.
 bzip2			|Likewise, for bzip2 compressed documents.
 xz utils		|Likewise, for LZMA compressed documents.
 zstd			|For zstd compressed documents.
-OpenSSL, GNU TLS, or nss_compat_ossl \
-			|For handling secure HTTP browsing and gemini.
+OpenSSL, GNU TLS, nss_compat_ossl, or BearSSL \
+			|For handling secure HTTP browsing and gemini. \
+			 BearSSL is bundled (-DELINKS_BEARSSL=ON).
 libcurl		|For SFTP, FTPes and as an alternative protocol "engine" \
 			 for http and ftp.
 libevent or libev	|Alternative to the select an event loop library.

@@ -44,6 +44,30 @@ extern int socket_SSL_ex_data_idx;
 #define	ssl_t	SSL
 #elif defined(CONFIG_GNUTLS)
 #define	ssl_t	gnutls_session_t
+#elif defined(CONFIG_BEARSSL)
+#define	ssl_t	struct elinks_bearssl
+#endif
+
+#ifdef CONFIG_BEARSSL
+#include <bearssl.h>
+
+/* Validator used when the certificate is not verified: it only decodes
+ * the server certificate to get its public key. */
+struct elinks_bearssl_noverify {
+	const br_x509_class *vtable;
+	br_x509_decoder_context decoder;
+	int cert_index;
+};
+
+struct elinks_bearssl {
+	br_ssl_client_context sc;
+	br_x509_minimal_context xc;
+	struct elinks_bearssl_noverify nv;
+	/* Application bytes taken by ssl_write() whose records are not
+	 * yet all on the wire; reported once they are. */
+	int pending_write;
+	unsigned char iobuf[BR_SSL_BUFSIZE_BIDI];
+};
 #endif
 
 #ifdef __cplusplus

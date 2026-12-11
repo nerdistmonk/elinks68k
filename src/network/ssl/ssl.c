@@ -15,6 +15,10 @@
 #include <gcrypt.h>
 #include <gnutls/gnutls.h>
 #include <gnutls/x509.h>
+#elif defined(CONFIG_BEARSSL)
+#include <stdio.h>
+#include <time.h>
+#include <bearssl.h>
 #else
 #error "Huh?! You have SSL enabled, but not OPENSSL nor GNUTLS!! And then you want exactly *what* from me?"
 #endif
@@ -32,6 +36,11 @@
 #include "main/module.h"
 #include "network/connection.h"
 #include "network/socket.h"
+#ifdef CONFIG_BEARSSL
+#include "network/ssl/bearssl-ta.h"
+#include "protocol/protocol.h"
+#include "protocol/uri.h"
+#endif
 #include "network/ssl/ssl.h"
 #include "osdep/osdep.h"
 #include "util/conv.h"
@@ -423,7 +432,325 @@ static struct module gnutls_module = struct_module(
 	/* getname: */	get_name_gnutls
 );
 
-#endif /* USE_OPENSSL or CONFIG_GNUTLS */
+#elif defined(CONFIG_BEARSSL)
+
+/* Trust anchors in use: the built-in set, or the certificates loaded from
+ * connection.ssl.trusted_ca_file. */
+static const br_x509_trust_anchor *bearssl_ta;
+static size_t bearssl_ta_num;
+static br_x509_trust_anchor *bearssl_ta_loaded;
+
+static void
+bearssl_append_to_string(void *ctx, const void *buf, size_t len)
+{
+	ELOG
+	add_bytes_to_string((struct string *)ctx, (const char *)buf, len);
+}
+
+static unsigned char *
+bearssl_copy(const unsigned char *data, size_t len)
+{
+	ELOG
+	unsigned char *copy = (unsigned char *)mem_alloc(len ? len : 1);
+
+	if (copy) memcpy(copy, data, len);
+	return copy;
+}
+
+static void
+bearssl_free_ta(br_x509_trust_anchor *ta)
+{
+	ELOG
+	mem_free_if(ta->dn.data);
+	if (ta->pkey.key_type == BR_KEYTYPE_RSA) {
+		mem_free_if(ta->pkey.key.rsa.n);
+		mem_free_if(ta->pkey.key.rsa.e);
+	} else if (ta->pkey.key_type == BR_KEYTYPE_EC) {
+		mem_free_if(ta->pkey.key.ec.q);
+	}
+}
+
+/* Append the DER certificate in @der to bearssl_ta_loaded. */
+static void
+bearssl_add_ta(const struct string *der)
+{
+	ELOG
+	br_x509_decoder_context dc;
+	const br_x509_pkey *pk;
+	br_x509_trust_anchor *ta, *tas;
+	struct string dn;
+
+	if (!init_string(&dn)) return;
+
+	br_x509_decoder_init(&dc, bearssl_append_to_string, &dn);
+	br_x509_decoder_push(&dc, der->source, der->length);
+	pk = br_x509_decoder_get_pkey(&dc);
+	if (!pk || (pk->key_type != BR_KEYTYPE_RSA
+		    && pk->key_type != BR_KEYTYPE_EC)) {
+		done_string(&dn);
+		return;
+	}
+
+	tas = (br_x509_trust_anchor *)mem_realloc(bearssl_ta_loaded,
+		(bearssl_ta_num + 1) * sizeof(*tas));
+	if (!tas) {
+		done_string(&dn);
+		return;
+	}
+	bearssl_ta_loaded = tas;
+	ta = &tas[bearssl_ta_num];
+	memset(ta, 0, sizeof(*ta));
+
+	ta->dn.data = (unsigned char *)dn.source;
+	ta->dn.len = dn.length;
+	ta->flags = br_x509_decoder_isCA(&dc) ? BR_X509_TA_CA : 0;
+	ta->pkey.key_type = pk->key_type;
+	if (pk->key_type == BR_KEYTYPE_RSA) {
+		ta->pkey.key.rsa.n = bearssl_copy(pk->key.rsa.n, pk->key.rsa.nlen);
+		ta->pkey.key.rsa.nlen = pk->key.rsa.nlen;
+		ta->pkey.key.rsa.e = bearssl_copy(pk->key.rsa.e, pk->key.rsa.elen);
+		ta->pkey.key.rsa.elen = pk->key.rsa.elen;
+		if (!ta->pkey.key.rsa.n || !ta->pkey.key.rsa.e) {
+			bearssl_free_ta(ta);
+			return;
+		}
+	} else {
+		ta->pkey.key.ec.curve = pk->key.ec.curve;
+		ta->pkey.key.ec.q = bearssl_copy(pk->key.ec.q, pk->key.ec.qlen);
+		ta->pkey.key.ec.qlen = pk->key.ec.qlen;
+		if (!ta->pkey.key.ec.q) {
+			bearssl_free_ta(ta);
+			return;
+		}
+	}
+	bearssl_ta_num++;
+}
+
+/* Load the PEM certificates in @filename as the trust anchors. If none
+ * can be loaded, no server certificate will verify. */
+static void
+bearssl_load_ta_file(const char *filename)
+{
+	ELOG
+	br_pem_decoder_context pc;
+	struct string der;
+	char buf[4096];
+	int is_cert = 0;
+	int failed = 0;
+	FILE *f;
+
+	bearssl_ta = NULL;
+	bearssl_ta_num = 0;
+
+	f = fopen(filename, "rb");
+	if (!f) return;
+	if (!init_string(&der)) {
+		fclose(f);
+		return;
+	}
+
+	br_pem_decoder_init(&pc);
+	while (!failed) {
+		size_t len = fread(buf, 1, sizeof(buf), f);
+		const char *data = buf;
+		int last = (len == 0);
+
+		/* A final newline ends the last line if the file lacks one. */
+		if (last) {
+			data = "\n";
+			len = 1;
+		}
+
+		while (len > 0) {
+			size_t used = br_pem_decoder_push(&pc, data, len);
+
+			data += used;
+			len -= used;
+
+			switch (br_pem_decoder_event(&pc)) {
+			case BR_PEM_BEGIN_OBJ: {
+				const char *name = br_pem_decoder_name(&pc);
+
+				is_cert = !strcmp(name, "CERTIFICATE")
+					  || !strcmp(name, "X509 CERTIFICATE");
+				der.length = 0;
+				br_pem_decoder_setdest(&pc,
+					is_cert ? bearssl_append_to_string : NULL,
+					&der);
+				break;
+			}
+			case BR_PEM_END_OBJ:
+				if (is_cert) bearssl_add_ta(&der);
+				is_cert = 0;
+				break;
+			case BR_PEM_ERROR:
+				failed = 1;
+				len = 0;
+				break;
+			}
+		}
+
+		if (last) break;
+	}
+
+	done_string(&der);
+	fclose(f);
+
+	if (failed) {
+		size_t i;
+
+		for (i = 0; i < bearssl_ta_num; i++)
+			bearssl_free_ta(&bearssl_ta_loaded[i]);
+		mem_free_set(&bearssl_ta_loaded, NULL);
+		bearssl_ta_num = 0;
+		return;
+	}
+
+	bearssl_ta = bearssl_ta_loaded;
+}
+
+static void
+init_bearssl(void)
+{
+	ELOG
+	char *ca_file = get_opt_str("connection.ssl.trusted_ca_file", NULL);
+
+	if (ca_file && *ca_file) {
+		bearssl_load_ta_file(ca_file);
+	} else {
+		bearssl_ta = elinks_bearssl_ta;
+		bearssl_ta_num = elinks_bearssl_ta_num;
+	}
+}
+
+static const char *
+get_name_bearssl(struct module *xxx)
+{
+	ELOG
+	return "BearSSL";
+}
+
+static void
+done_bearssl(struct module *module)
+{
+	ELOG
+	size_t i;
+
+	if (!bearssl_ta_loaded) return;
+
+	for (i = 0; i < bearssl_ta_num; i++)
+		bearssl_free_ta(&bearssl_ta_loaded[i]);
+	mem_free_set(&bearssl_ta_loaded, NULL);
+	bearssl_ta = NULL;
+	bearssl_ta_num = 0;
+}
+
+/* The no-verification validator. Only the first (server) certificate is
+ * decoded; its key is all the handshake needs. */
+
+static void
+nv_start_chain(const br_x509_class **ctx, const char *server_name)
+{
+	ELOG
+	struct elinks_bearssl_noverify *nv = (struct elinks_bearssl_noverify *)(void *)ctx;
+
+	nv->cert_index = 0;
+}
+
+static void
+nv_start_cert(const br_x509_class **ctx, uint32_t length)
+{
+	ELOG
+	struct elinks_bearssl_noverify *nv = (struct elinks_bearssl_noverify *)(void *)ctx;
+
+	if (nv->cert_index == 0)
+		br_x509_decoder_init(&nv->decoder, NULL, NULL);
+}
+
+static void
+nv_append(const br_x509_class **ctx, const unsigned char *buf, size_t len)
+{
+	ELOG
+	struct elinks_bearssl_noverify *nv = (struct elinks_bearssl_noverify *)(void *)ctx;
+
+	if (nv->cert_index == 0)
+		br_x509_decoder_push(&nv->decoder, buf, len);
+}
+
+static void
+nv_end_cert(const br_x509_class **ctx)
+{
+	ELOG
+	struct elinks_bearssl_noverify *nv = (struct elinks_bearssl_noverify *)(void *)ctx;
+
+	nv->cert_index++;
+}
+
+static unsigned
+nv_end_chain(const br_x509_class **ctx)
+{
+	ELOG
+	struct elinks_bearssl_noverify *nv = (struct elinks_bearssl_noverify *)(void *)ctx;
+
+	if (nv->cert_index == 0)
+		return BR_ERR_X509_EMPTY_CHAIN;
+	return br_x509_decoder_get_pkey(&nv->decoder) ? 0 : BR_ERR_X509_INVALID_VALUE;
+}
+
+static const br_x509_pkey *
+nv_get_pkey(const br_x509_class *const *ctx, unsigned *usages)
+{
+	ELOG
+	struct elinks_bearssl_noverify *nv = (struct elinks_bearssl_noverify *)(void *)ctx;
+
+	if (usages) *usages = BR_KEYTYPE_KEYX | BR_KEYTYPE_SIGN;
+	return br_x509_decoder_get_pkey(&nv->decoder);
+}
+
+static const br_x509_class bearssl_noverify_vtable = {
+	sizeof(struct elinks_bearssl_noverify),
+	nv_start_chain,
+	nv_start_cert,
+	nv_append,
+	nv_end_cert,
+	nv_end_chain,
+	nv_get_pkey
+};
+
+static union option_info bearssl_options[] = {
+	INIT_OPT_BOOL("connection.ssl", N_("Verify certificates"),
+		"cert_verify", OPT_ZERO, 1,
+		N_("Verify the peer's SSL certificate against the trusted "
+		"certification authorities and the server name.")),
+	INIT_OPT_BOOL("connection.ssl", N_("Use HTTPS by default"),
+		"https_by_default", OPT_ZERO, 0,
+		N_("Use HTTPS when a URL scheme is not provided.")),
+	INIT_OPT_STRING("connection.ssl", N_("Trusted CA file"),
+		"trusted_ca_file", OPT_ZERO, "",
+		N_("The location of a file containing certificates of "
+		"trusted certification authorities in PEM format. "
+		"ELinks then trusts these CAs instead of the built-in "
+		"set (Mozilla's root store). If the file cannot be read, "
+		"no certificate is trusted.\n"
+		"\n"
+		"If you change this option or the file, you must "
+		"restart ELinks for the changes to take effect.")),
+
+	NULL_OPTION_INFO,
+};
+
+static struct module bearssl_module = struct_module(
+	/* name: */		"BearSSL",
+	/* options: */		bearssl_options,
+	/* events: */		NULL,
+	/* submodules: */	NULL,
+	/* data: */		NULL,
+	/* init: */		NULL,
+	/* done: */		done_bearssl,
+	/* getname: */	get_name_bearssl
+);
+
+#endif /* USE_OPENSSL or CONFIG_GNUTLS or CONFIG_BEARSSL */
 
 static union option_info ssl_options[] = {
 	INIT_OPT_TREE("connection", N_("SSL"),
@@ -438,6 +765,8 @@ static struct module *ssl_modules[] = {
 	&openssl_module,
 #elif defined(CONFIG_GNUTLS)
 	&gnutls_module,
+#elif defined(CONFIG_BEARSSL)
+	&bearssl_module,
 #endif
 	NULL,
 };
@@ -452,6 +781,60 @@ struct module ssl_module = struct_module(
 	/* done: */		NULL,
 	/* getname: */	NULL
 );
+
+#ifdef CONFIG_BEARSSL
+/* Names of the cipher suites enabled by br_ssl_client_init_full(). */
+static const struct {
+	uint16_t id;
+	const char *name;
+} bearssl_suite_names[] = {
+	{ BR_TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256, "ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256" },
+	{ BR_TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256, "ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, "ECDHE_ECDSA_WITH_AES_128_GCM_SHA256" },
+	{ BR_TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, "ECDHE_RSA_WITH_AES_128_GCM_SHA256" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, "ECDHE_ECDSA_WITH_AES_256_GCM_SHA384" },
+	{ BR_TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, "ECDHE_RSA_WITH_AES_256_GCM_SHA384" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_128_CCM, "ECDHE_ECDSA_WITH_AES_128_CCM" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_256_CCM, "ECDHE_ECDSA_WITH_AES_256_CCM" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8, "ECDHE_ECDSA_WITH_AES_128_CCM_8" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_256_CCM_8, "ECDHE_ECDSA_WITH_AES_256_CCM_8" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256, "ECDHE_ECDSA_WITH_AES_128_CBC_SHA256" },
+	{ BR_TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, "ECDHE_RSA_WITH_AES_128_CBC_SHA256" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, "ECDHE_ECDSA_WITH_AES_256_CBC_SHA384" },
+	{ BR_TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, "ECDHE_RSA_WITH_AES_256_CBC_SHA384" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA, "ECDHE_ECDSA_WITH_AES_128_CBC_SHA" },
+	{ BR_TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, "ECDHE_RSA_WITH_AES_128_CBC_SHA" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA, "ECDHE_ECDSA_WITH_AES_256_CBC_SHA" },
+	{ BR_TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, "ECDHE_RSA_WITH_AES_256_CBC_SHA" },
+	{ BR_TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256, "ECDH_ECDSA_WITH_AES_128_GCM_SHA256" },
+	{ BR_TLS_ECDH_RSA_WITH_AES_128_GCM_SHA256, "ECDH_RSA_WITH_AES_128_GCM_SHA256" },
+	{ BR_TLS_ECDH_ECDSA_WITH_AES_256_GCM_SHA384, "ECDH_ECDSA_WITH_AES_256_GCM_SHA384" },
+	{ BR_TLS_ECDH_RSA_WITH_AES_256_GCM_SHA384, "ECDH_RSA_WITH_AES_256_GCM_SHA384" },
+	{ BR_TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256, "ECDH_ECDSA_WITH_AES_128_CBC_SHA256" },
+	{ BR_TLS_ECDH_RSA_WITH_AES_128_CBC_SHA256, "ECDH_RSA_WITH_AES_128_CBC_SHA256" },
+	{ BR_TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA384, "ECDH_ECDSA_WITH_AES_256_CBC_SHA384" },
+	{ BR_TLS_ECDH_RSA_WITH_AES_256_CBC_SHA384, "ECDH_RSA_WITH_AES_256_CBC_SHA384" },
+	{ BR_TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA, "ECDH_ECDSA_WITH_AES_128_CBC_SHA" },
+	{ BR_TLS_ECDH_RSA_WITH_AES_128_CBC_SHA, "ECDH_RSA_WITH_AES_128_CBC_SHA" },
+	{ BR_TLS_ECDH_ECDSA_WITH_AES_256_CBC_SHA, "ECDH_ECDSA_WITH_AES_256_CBC_SHA" },
+	{ BR_TLS_ECDH_RSA_WITH_AES_256_CBC_SHA, "ECDH_RSA_WITH_AES_256_CBC_SHA" },
+	{ BR_TLS_RSA_WITH_AES_128_GCM_SHA256, "RSA_WITH_AES_128_GCM_SHA256" },
+	{ BR_TLS_RSA_WITH_AES_256_GCM_SHA384, "RSA_WITH_AES_256_GCM_SHA384" },
+	{ BR_TLS_RSA_WITH_AES_128_CCM, "RSA_WITH_AES_128_CCM" },
+	{ BR_TLS_RSA_WITH_AES_256_CCM, "RSA_WITH_AES_256_CCM" },
+	{ BR_TLS_RSA_WITH_AES_128_CCM_8, "RSA_WITH_AES_128_CCM_8" },
+	{ BR_TLS_RSA_WITH_AES_256_CCM_8, "RSA_WITH_AES_256_CCM_8" },
+	{ BR_TLS_RSA_WITH_AES_128_CBC_SHA256, "RSA_WITH_AES_128_CBC_SHA256" },
+	{ BR_TLS_RSA_WITH_AES_256_CBC_SHA256, "RSA_WITH_AES_256_CBC_SHA256" },
+	{ BR_TLS_RSA_WITH_AES_128_CBC_SHA, "RSA_WITH_AES_128_CBC_SHA" },
+	{ BR_TLS_RSA_WITH_AES_256_CBC_SHA, "RSA_WITH_AES_256_CBC_SHA" },
+	{ BR_TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA, "ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA" },
+	{ BR_TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA, "ECDHE_RSA_WITH_3DES_EDE_CBC_SHA" },
+	{ BR_TLS_ECDH_ECDSA_WITH_3DES_EDE_CBC_SHA, "ECDH_ECDSA_WITH_3DES_EDE_CBC_SHA" },
+	{ BR_TLS_ECDH_RSA_WITH_3DES_EDE_CBC_SHA, "ECDH_RSA_WITH_3DES_EDE_CBC_SHA" },
+	{ BR_TLS_RSA_WITH_3DES_EDE_CBC_SHA, "RSA_WITH_3DES_EDE_CBC_SHA" },
+};
+#endif
 
 int
 init_ssl_connection(struct socket *socket,
@@ -556,6 +939,61 @@ init_ssl_connection(struct socket *socket,
 	}
 
 	socket->ssl = state;
+#elif defined(CONFIG_BEARSSL)
+	struct connection *conn = (struct connection *)socket->conn;
+	struct elinks_bearssl *state;
+	char *host;
+	int verify;
+
+	if (!initialized) {
+		init_bearssl();
+		initialized = 1;
+	}
+
+	/* The server name is sent and checked in its DNS (A-label) form. */
+	host = get_uri_string(conn->proxied_uri, URI_DNS_HOST);
+	if (!host) return S_SSL_ERROR;
+
+	verify = socket->verify
+		 && get_opt_bool("connection.ssl.cert_verify", NULL);
+#ifdef CONFIG_GEMINI
+	/* Gemini servers mostly use self-signed certificates; they are
+	 * not checked. */
+	if (conn->proxied_uri->protocol == PROTOCOL_GEMINI)
+		verify = 0;
+#endif
+
+	/* BearSSL matches only DNS names, so a certificate for an IP
+	 * address cannot be checked. */
+	if (verify && is_ip_address(host, strlen(host))) {
+		mem_free(host);
+		return S_SSL_ERROR;
+	}
+
+	state = (struct elinks_bearssl *)mem_calloc(1, sizeof(*state));
+	if (!state) {
+		mem_free(host);
+		return S_SSL_ERROR;
+	}
+
+	br_ssl_client_init_full(&state->sc, &state->xc, bearssl_ta, bearssl_ta_num);
+	br_ssl_engine_set_buffer(&state->sc.eng, state->iobuf,
+				 sizeof(state->iobuf), 1);
+	if (!verify) {
+		state->nv.vtable = &bearssl_noverify_vtable;
+		br_ssl_engine_set_x509(&state->sc.eng, &state->nv.vtable);
+	}
+
+	if (!br_ssl_client_reset(&state->sc,
+				 is_ip_address(host, strlen(host)) ? NULL : host,
+				 0)) {
+		mem_free(host);
+		mem_free(state);
+		return S_SSL_ERROR;
+	}
+	mem_free(host);
+
+	socket->ssl = state;
 #endif
 
 	return S_OK;
@@ -572,6 +1010,8 @@ done_ssl_connection(struct socket *socket)
 	SSL_free(ssl);
 #elif defined(CONFIG_GNUTLS)
 	gnutls_deinit(*ssl);
+	mem_free(ssl);
+#elif defined(CONFIG_BEARSSL)
 	mem_free(ssl);
 #endif
 	socket->ssl = NULL;
@@ -599,6 +1039,30 @@ get_ssl_connection_cipher(struct socket *socket)
 		gnutls_cipher_get_name(gnutls_cipher_get(*ssl)),
 		gnutls_mac_get_name(gnutls_mac_get(*ssl)),
 		gnutls_certificate_type_get_name(gnutls_certificate_type_get(*ssl)));
+#elif defined(CONFIG_BEARSSL)
+	br_ssl_session_parameters params;
+	const char *version;
+	const char *suite = NULL;
+	size_t i;
+
+	br_ssl_engine_get_session_parameters(&ssl->sc.eng, &params);
+	switch (br_ssl_engine_get_version(&ssl->sc.eng)) {
+	case BR_TLS10: version = "TLSv1.0"; break;
+	case BR_TLS11: version = "TLSv1.1"; break;
+	case BR_TLS12: version = "TLSv1.2"; break;
+	default: version = "TLS"; break;
+	}
+	for (i = 0; i < sizeof_array(bearssl_suite_names); i++) {
+		if (bearssl_suite_names[i].id == params.cipher_suite) {
+			suite = bearssl_suite_names[i].name;
+			break;
+		}
+	}
+	if (suite)
+		add_format_to_string(&str, "%s %s", version, suite);
+	else
+		add_format_to_string(&str, "%s 0x%04X", version,
+				     (unsigned) params.cipher_suite);
 #endif
 
 	return str.source;
@@ -618,6 +1082,27 @@ random_nonce(unsigned char buf[], size_t size)
 #endif
 #elif defined(CONFIG_GNUTLS)
 	gcry_create_nonce(buf, size);
+#elif defined(CONFIG_BEARSSL)
+	static br_hmac_drbg_context drbg;
+	static int seeded;
+
+	if (!seeded) {
+		br_prng_seeder seeder = br_prng_seeder_system(NULL);
+
+		br_hmac_drbg_init(&drbg, &br_sha256_vtable, NULL, 0);
+		if (!seeder || !seeder(&drbg.vtable)) {
+			/* No system entropy source: nonces stay unique but
+			 * guessable. TLS itself fails without one. */
+			struct { time_t t; clock_t c; const void *p; } weak;
+
+			weak.t = time(NULL);
+			weak.c = clock();
+			weak.p = &weak;
+			br_hmac_drbg_update(&drbg, &weak, sizeof(weak));
+		}
+		seeded = 1;
+	}
+	br_hmac_drbg_generate(&drbg, buf, size);
 #else
 # error unsupported SSL library
 #endif

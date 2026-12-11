@@ -14,6 +14,9 @@
 #elif defined(CONFIG_GNUTLS)
 #include <gnutls/gnutls.h>
 #include <gnutls/x509.h>
+#elif defined(CONFIG_BEARSSL)
+#include <bearssl.h>
+#include <unistd.h>
 #else
 #error "Huh?! You have SSL enabled, but not OPENSSL nor GNUTLS!! And then you want exactly *what* from me?"
 #endif
@@ -56,6 +59,15 @@
 #define	SSL_ERROR_WANT_WRITE2	GNUTLS_E_INTERRUPTED
 #define	SSL_ERROR_SYSCALL	GNUTLS_E_PUSH_ERROR
 #define	SSL_ERROR_SYSCALL2	GNUTLS_E_PULL_ERROR
+#elif defined(CONFIG_BEARSSL)
+/* Results of ssl_do_connect(); the *2 variants are never returned. */
+#define	SSL_ERROR_NONE		0
+#define	SSL_ERROR_WANT_READ	1
+#define	SSL_ERROR_WANT_WRITE	2
+#define	SSL_ERROR_SYSCALL	3
+#define	SSL_ERROR_WANT_READ2	4
+#define	SSL_ERROR_WANT_WRITE2	5
+#define	SSL_ERROR_SYSCALL2	6
 #endif
 
 #ifdef USE_OPENSSL
@@ -71,6 +83,116 @@
 #define ssl_do_read(socket, data, len)	gnutls_record_recv(*((ssl_t *) socket->ssl), data, len)
 /* We probably don't handle this entirely correctly.. */
 #define ssl_do_close(socket)		gnutls_bye(*((ssl_t *) socket->ssl), GNUTLS_SHUT_RDWR);
+
+#elif defined(CONFIG_BEARSSL)
+
+#define bearssl_engine(socket)	(&((ssl_t *) (socket)->ssl)->sc.eng)
+
+/* Write pending TLS records to the socket. Returns 1 when none are left,
+ * 0 if the socket would block and -1 on error (errno is set). */
+static int
+bearssl_send_records(struct socket *socket)
+{
+	ELOG
+	br_ssl_engine_context *eng = bearssl_engine(socket);
+
+	while (br_ssl_engine_current_state(eng) & BR_SSL_SENDREC) {
+		size_t len;
+		unsigned char *buf = br_ssl_engine_sendrec_buf(eng, &len);
+		ssize_t wr = safe_write(socket->fd, buf, len);
+
+		if (wr < 0) {
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				return 0;
+			return -1;
+		}
+		if (wr == 0) {
+			errno = EPIPE;
+			return -1;
+		}
+		br_ssl_engine_sendrec_ack(eng, wr);
+	}
+
+	return 1;
+}
+
+/* Read TLS records from the socket into the engine. Returns 1 if some
+ * data was read, 0 if the socket would block and -1 on error or end of
+ * file (errno is 0 then). */
+static int
+bearssl_recv_records(struct socket *socket)
+{
+	ELOG
+	br_ssl_engine_context *eng = bearssl_engine(socket);
+	size_t len;
+	unsigned char *buf = br_ssl_engine_recvrec_buf(eng, &len);
+	ssize_t rd = safe_read(socket->fd, buf, len);
+
+	if (rd < 0) {
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return 0;
+		return -1;
+	}
+	if (rd == 0) {
+		errno = 0;
+		return -1;
+	}
+	br_ssl_engine_recvrec_ack(eng, rd);
+	return 1;
+}
+
+/* Drive the handshake as far as the socket allows. */
+static int
+ssl_do_connect(struct socket *socket)
+{
+	ELOG
+	br_ssl_engine_context *eng = bearssl_engine(socket);
+
+	for (;;) {
+		unsigned state = br_ssl_engine_current_state(eng);
+		int ret;
+
+		if (state & BR_SSL_CLOSED)
+			return SSL_ERROR_SYSCALL;
+
+		if (state & BR_SSL_SENDREC) {
+			ret = bearssl_send_records(socket);
+			if (ret < 0) return SSL_ERROR_SYSCALL;
+			if (ret == 0) return SSL_ERROR_WANT_WRITE;
+			continue;
+		}
+
+		if (state & (BR_SSL_SENDAPP | BR_SSL_RECVAPP))
+			return SSL_ERROR_NONE;
+
+		if (state & BR_SSL_RECVREC) {
+			ret = bearssl_recv_records(socket);
+			if (ret < 0) return SSL_ERROR_SYSCALL;
+			if (ret == 0) return SSL_ERROR_WANT_READ;
+			continue;
+		}
+
+		return SSL_ERROR_SYSCALL;
+	}
+}
+
+/* Send close_notify if the socket takes it right away. */
+static void
+ssl_do_close(struct socket *socket)
+{
+	ELOG
+	br_ssl_engine_close(bearssl_engine(socket));
+	bearssl_send_records(socket);
+}
+
+int
+ssl_pending(struct socket *socket)
+{
+	ELOG
+	return socket->ssl
+	       && (br_ssl_engine_current_state(bearssl_engine(socket))
+		   & BR_SSL_RECVAPP);
+}
 
 #endif
 
@@ -443,7 +565,19 @@ ssl_want_read(struct socket *socket)
 
 		case SSL_ERROR_WANT_READ:
 		case SSL_ERROR_WANT_READ2:
+#ifdef CONFIG_BEARSSL
+			set_handlers(socket->fd, (select_handler_T) ssl_want_read,
+				     NULL, (select_handler_T) dns_exception, socket);
+#endif
 			break;
+
+#ifdef CONFIG_BEARSSL
+		case SSL_ERROR_WANT_WRITE:
+			set_handlers(socket->fd, NULL,
+				     (select_handler_T) ssl_want_read,
+				     (select_handler_T) dns_exception, socket);
+			break;
+#endif
 
 		default:
 			socket->no_tls = !socket->no_tls;
@@ -568,6 +702,15 @@ ssl_connect(struct socket *socket)
 				     NULL, (select_handler_T) dns_exception, socket);
 			return -1;
 
+#ifdef CONFIG_BEARSSL
+		case SSL_ERROR_WANT_WRITE:
+			socket->ops->set_state(socket, connection_state(S_SSL_NEG));
+			set_handlers(socket->fd, NULL,
+				     (select_handler_T) ssl_want_read,
+				     (select_handler_T) dns_exception, socket);
+			return -1;
+#endif
+
 		case SSL_ERROR_NONE:
 #ifdef CONFIG_GNUTLS
 			if (!socket->verify || !get_opt_bool("connection.ssl.cert_verify", NULL))
@@ -588,6 +731,106 @@ ssl_connect(struct socket *socket)
 
 	return 0;
 }
+
+#ifdef CONFIG_BEARSSL
+
+/* Return enum socket_error on error, bytes written on success. Returns 0
+ * when the socket would block; write_select() then waits and calls again
+ * with the same data. */
+ssize_t
+ssl_write(struct socket *socket, char *data, int len)
+{
+	ELOG
+	ssl_t *ssl = (ssl_t *) socket->ssl;
+	br_ssl_engine_context *eng = &ssl->sc.eng;
+	unsigned char *buf;
+	size_t avail;
+	int ret;
+
+	ret = bearssl_send_records(socket);
+	if (ret < 0) return SOCKET_SYSCALL_ERROR;
+	if (ret == 0) return 0;
+
+	/* Records holding earlier data are out; report that data now. */
+	if (ssl->pending_write) {
+		ret = ssl->pending_write;
+		ssl->pending_write = 0;
+		return ret;
+	}
+
+	if (br_ssl_engine_current_state(eng) & BR_SSL_CLOSED) {
+		errno = S_SSL_ERROR;
+		return SOCKET_INTERNAL_ERROR;
+	}
+	if (!(br_ssl_engine_current_state(eng) & BR_SSL_SENDAPP))
+		return 0;
+
+	buf = br_ssl_engine_sendapp_buf(eng, &avail);
+	if ((size_t) len < avail) avail = len;
+	memcpy(buf, data, avail);
+	br_ssl_engine_sendapp_ack(eng, avail);
+	br_ssl_engine_flush(eng, 0);
+
+	ret = bearssl_send_records(socket);
+	if (ret < 0) return SOCKET_SYSCALL_ERROR;
+	if (ret == 0) {
+		ssl->pending_write = avail;
+		return 0;
+	}
+
+	return avail;
+}
+
+/* Return enum socket_error on error, bytes read on success. */
+ssize_t
+ssl_read(struct socket *socket, char *data, int len)
+{
+	ELOG
+	br_ssl_engine_context *eng = bearssl_engine(socket);
+
+	for (;;) {
+		unsigned state = br_ssl_engine_current_state(eng);
+		int ret;
+
+		if (state & BR_SSL_CLOSED) {
+			/* close_notify from the server is a normal end. */
+			if (br_ssl_engine_last_error(eng) == BR_ERR_OK)
+				return SOCKET_CANT_READ;
+			errno = S_SSL_ERROR;
+			return SOCKET_INTERNAL_ERROR;
+		}
+
+		if (state & BR_SSL_RECVAPP) {
+			size_t avail;
+			unsigned char *buf = br_ssl_engine_recvapp_buf(eng, &avail);
+
+			if ((size_t) len < avail) avail = len;
+			memcpy(data, buf, avail);
+			br_ssl_engine_recvapp_ack(eng, avail);
+			return avail;
+		}
+
+		if (state & BR_SSL_SENDREC) {
+			ret = bearssl_send_records(socket);
+			if (ret < 0) return SOCKET_SYSCALL_ERROR;
+			if (ret == 0) return SOCKET_SSL_WANT_READ;
+			continue;
+		}
+
+		if (!(state & BR_SSL_RECVREC))
+			return SOCKET_SSL_WANT_READ;
+
+		ret = bearssl_recv_records(socket);
+		if (ret > 0) continue;
+		if (ret == 0) return SOCKET_SSL_WANT_READ;
+		/* The server closed the connection without close_notify;
+		 * treat it as the end of data, as with GnuTLS. */
+		if (errno == 0) return SOCKET_CANT_READ;
+		return SOCKET_SYSCALL_ERROR;
+	}
+}
+
+#else
 
 /* Return enum socket_error on error, bytes written on success. */
 ssize_t
@@ -662,6 +905,8 @@ ssl_read(struct socket *socket, char *data, int len)
 
 	return rd;
 }
+
+#endif /* CONFIG_BEARSSL */
 
 int
 ssl_close(struct socket *socket)
