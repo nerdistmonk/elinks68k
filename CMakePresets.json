@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "macos-min",
+      "displayName": "Mac OS feature profile (Linux build)",
+      "description": "Native Linux build with the 68k Mac OS feature set (cmake/profiles/macos.cmake)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-macos-min",
+      "cacheVariables": {
+        "ELINKS_PROFILE": "macos"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "macos-min", "configurePreset": "macos-min" }
+  ]
+}

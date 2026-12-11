@@ -705,6 +705,55 @@ read_gopher_directory_data(struct connection *conn, struct read_buffer *rb)
 }
 
 
+/* Pass a Gopher text file (type 0) through, stopping at the line with a
+ * dot by itself (RFC 1436). Incomplete lines stay in @rb until more data
+ * arrives or the server closes the connection. */
+static struct connection_state
+read_gopher_text_data(struct connection *conn, struct read_buffer *rb)
+{
+	ELOG
+	char *pos = rb->data;
+	int left = rb->length;
+	int len, consumed;
+	char *end;
+
+	while ((end = get_gopher_line_end(pos, left))) {
+		int linelen = end - pos;
+
+		if (pos[0] == '.'
+		    && (linelen == 2 || (linelen == 3 && pos[1] == ASCII_CR))) {
+			len = pos - rb->data;
+			add_fragment(conn->cached, conn->from, rb->data, len);
+			conn->from += len;
+			conn->received += rb->length;
+			kill_buffer_data(rb, rb->length);
+			return connection_state(S_OK);
+		}
+
+		pos = end;
+		left -= linelen;
+	}
+
+	len = pos - rb->data;
+	consumed = len;
+
+	if (conn->socket->state == SOCKET_CLOSED) {
+		/* Last line without a line end: drop it if it is the dot. */
+		consumed = rb->length;
+		if (!(left == 1 && pos[0] == '.')
+		    && !(left == 2 && pos[0] == '.' && pos[1] == ASCII_CR))
+			len = rb->length;
+	}
+
+	add_fragment(conn->cached, conn->from, rb->data, len);
+	conn->from += len;
+	conn->received += consumed;
+	kill_buffer_data(rb, consumed);
+
+	return connection_state(S_TRANS);
+}
+
+
 static struct cache_entry *
 init_gopher_cache_entry(struct connection *conn)
 {
@@ -806,6 +855,10 @@ read_gopher_response_data(struct socket *socket, struct read_buffer *rb)
 		state = connection_state(S_GOPHER_CSO_ERROR);
 		break;
 
+	case GOPHER_FILE:
+		state = read_gopher_text_data(conn, rb);
+		break;
+
 	case GOPHER_SOUND:
 	case GOPHER_PLUS_SOUND:
 	case GOPHER_PLUS_MOVIE:
@@ -814,7 +867,6 @@ read_gopher_response_data(struct socket *socket, struct read_buffer *rb)
 	case GOPHER_PCBINARY:
 	case GOPHER_UUENCODED:
 	case GOPHER_BINARY:
-	case GOPHER_FILE:
 	case GOPHER_HTML:
 	case GOPHER_CHTML:
 	case GOPHER_GIF:

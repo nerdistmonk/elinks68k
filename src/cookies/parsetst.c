@@ -40,7 +40,7 @@ main(int argc, char *argv[])
 	while (1) {
 		printf("Enter string (empty==quit): "); fflush(stdout);
 
-		fgets(string, 1024, stdin);
+		if (!fgets(string, 1024, stdin)) return 0;
 
 		string[strlen(string) - 1] = '\0'; /* Strip newline. */
 		if (!*string) return 0;

@@ -925,6 +925,8 @@ main(int argc, char *argv[])
 				printf("program: %s\n", handler->program);
 			}
 
+			mem_free(handler);
+
 		} else {
 			die("Unknown argument '%s'", arg - 2);
 		}

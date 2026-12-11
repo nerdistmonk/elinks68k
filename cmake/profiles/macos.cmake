@@ -1,0 +1,29 @@
+# Feature profile for the 68k Mac OS port (see claude/plan.md, M1).
+# Loaded with -DELINKS_PROFILE=macos before the option defaults, so any
+# -DELINKS_<NAME>=... given on the command line still wins.
+
+set(_elinks_profile_on
+	256_COLORS BOOKMARKS COOKIES CSS DATA FORMHIST GEMINI GLOBHIST GOPHER MARKS
+	MOUSE SMALL URI_REWRITE UTF_8 ZLIB
+)
+
+set(_elinks_profile_off
+	88_COLORS BACKTRACE BITTORRENT BROTLI BZLIB CGI CODEPOINT DGI DOC EXMODE
+	FINGER FSP FSP2 FTP GNUTLS GPM GSSAPI GUILE HTML_HIGHLIGHT IDN INTERLINK IPV6 KITTY
+	LARGEFILE LEDS LIBAVIF LIBCSS LIBCURL LIBEV LIBEVENT LIBJXL LIBRSVG
+	LIBSIXEL LIBWEBP LZMA MAILCAP MIMETYPES MUJS NLS NNTP NO_ROOT OPENSSL PERL
+	PYTHON QUICKJS RUBY SFTP SMB SM_SCRIPTING SPARTAN SPIDERMONKEY SYSMOUSE
+	TERMINFO TEST_JS TEST_MAILCAP TRE TRUE_COLOR WIN32_VT100_NATIVE X XBEL ZSTD
+)
+
+foreach(_opt IN LISTS _elinks_profile_on)
+	set(ELINKS_${_opt} ON CACHE BOOL "")
+endforeach()
+foreach(_opt IN LISTS _elinks_profile_off)
+	set(ELINKS_${_opt} OFF CACHE BOOL "")
+endforeach()
+set(ELINKS_LUAPKG "" CACHE STRING "Lua version")
+
+unset(_elinks_profile_on)
+unset(_elinks_profile_off)
+unset(_opt)

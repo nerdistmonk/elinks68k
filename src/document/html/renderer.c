@@ -1790,9 +1790,10 @@ put_chars(struct html_context *html_context, const char *chars, int charslen)
 	/* For preformatted html always update 'the last tag' so we never end
 	 * up moving tags to the wrong line (Fixes bug 324). For all other html
 	 * it is moved only when the line being rendered carry some real
-	 * non-whitespace content. */
-	if (html_is_preformatted()
-	    || html_has_non_space_chars(chars, charslen)) {
+	 * non-whitespace content. Without a document (table width pass) there
+	 * are no tags to move. */
+	if (part->document && (html_is_preformatted()
+	    || html_has_non_space_chars(chars, charslen))) {
 		renderer_context.last_tag_for_newline = (struct tag *) &part->document->tags;
 	}
 
@@ -1920,10 +1921,12 @@ end:
 	part->cy++;
 	part->cx = -1;
 	part->xa = 0;
-   	memset(part->spaces, 0, part->spaces_len);
+	if (part->spaces_len) {
+		memset(part->spaces, 0, part->spaces_len);
 #ifdef CONFIG_UTF8
-   	memset(part->char_width, 0, part->spaces_len);
+		memset(part->char_width, 0, part->spaces_len);
 #endif
+	}
 }
 
 static void

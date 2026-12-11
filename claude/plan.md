@@ -124,10 +124,54 @@ Status: done.
   sources kept. Docs cannot be built when cross-compiling (Mac build uses `ELINKS_DOC=OFF`).
 
 ### M1 — Trimmed feature profile (Linux)
-- CMake preset `macos-min`: only the agreed protocols, no JS, no scripting, no curl,
-  no OpenSSL/GnuTLS, no interlink.
+- Feature list lives in one cache file, `cmake/profiles/macos.cmake`, loaded by the Linux
+  `macos-min` preset (`CMakePresets.json`) now and by the Retro68 preset in M3, so the
+  two cannot drift.
+- Agreed profile (every other `ELINKS_*` feature option OFF):
+  - ON: `DATA`, `GOPHER`, `GEMINI`, `CSS` (built-in engine), `COOKIES`, `BOOKMARKS`,
+    `GLOBHIST`, `FORMHIST`, `MARKS`, `MOUSE`, `UTF_8`, `256_COLORS`, `URI_REWRITE`,
+    `SMALL`, `ZLIB`.
+  - OFF: `LIBCSS` (NetSurf libs deferred to M8), `LIBCURL`, `SFTP`, `FTP`, `BITTORRENT`,
+    `OPENSSL`, `GNUTLS`, `MAILCAP`, `MIMETYPES`, `GPM`, `IPV6`, `IDN`, `TRE`, `XBEL`,
+    `NLS`, `BACKTRACE`, `LEDS`, `CODEPOINT`, `TERMINFO`, `DOC`, `TEST_JS`, all JS and
+    scripting.
+  - `file:` and `about:` are always built in. Gemini needs TLS (`need_ssl`), so it
+    compiles here but is exercised from M2.
 - Fix any code that does not compile/link with those options off.
-- Exit: Linux binary in that profile browses HTTP, Gopher, `file:`, `about:`, `data:`.
+- Exit: Linux binary in that profile browses HTTP, Gopher, `file:`, `about:`, `data:`;
+  build warning-free (including an ASan/UBSan build); tests pass; clean ASan/UBSan run
+  over those protocols.
+
+Status: done (not yet committed).
+- `ELINKS_PROFILE=macos` loads `cmake/profiles/macos.cmake` ahead of the defaults;
+  `CMakePresets.json` preset `macos-min` sets it (binary dir `build-macos-min/`).
+- New option `ELINKS_INTERLINK` (default ON, so other builds are unchanged): interlink was
+  previously forced on whenever `sys/un.h` exists. The profile sets it OFF.
+- `CONFIG_SCRIPTING` stays defined: it is only the hook framework, with no languages.
+- Compiled and linked with the profile off-set without source changes. Binary links only
+  libz, libstdc++, libm, libc. 4/4 tests pass (normal and ASan/UBSan builds).
+- Checked under ASan/UBSan: HTTP (pages, tables, forms, gzip), Gopher menus and text,
+  `file:` files and directories, `about:`, `data:` (plain and base64); interactive
+  session in tmux (links, form submit, Go to URL, quit dialog) exits 0 with no
+  reports; all 172 HTML files under `test/` dump cleanly. FTP correctly unsupported.
+- UBSan bugs fixed in `document/html/renderer.c` (present in every build):
+  `put_chars` computed `&part->document->tags` with no document (table width pass);
+  `line_break` called `memset(NULL, 0, 0)` before any line buffer existed.
+- Default build re-checked: interlink still on, warning-free, 7/7 tests pass.
+- Gopher text files (type 0) now stop at the line with a dot by itself (RFC 1436), as
+  directories already did; partial lines wait for more data, and a bare final `.` before
+  close is dropped. `..` lines are left as sent (many servers do not dot-stuff). Checked
+  under ASan with CRLF, LF, no terminator, bare dot, terminator split across reads with
+  trailing junk, leading dots, and a 300 KB file (byte-identical).
+- `-O2` builds (profile and default) are warning-free too. Fixed: `bfu/inpfield.c`
+  (`-Wdangling-pointer`, static pointer to a caller's local, now compared as
+  `uintptr_t`), `intl/gettext/localealias.c` (`-Wuse-after-free`: rebased map pointers
+  with the freed pool after `realloc`; now malloc + copy + rebase + free, checked in
+  gdb with the system `locale.alias`), `cookies/parsetst.c` (unchecked `fgets`).
+- `mailcap-cache` test leaked its handlers under LeakSanitizer (default config); fixed.
+- Default config under ASan reports a 29-byte leak in libp11-kit's own constructor
+  (pulled in via libcurl/GnuTLS); system library, not ELinks. The profile does not
+  link it.
 
 ### M2 — BearSSL backend (Linux)
 - Implement and test BearSSL on Linux first (real sockets), HTTPS + Gemini.

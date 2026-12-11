@@ -113,7 +113,7 @@ dlg_format_field(struct dialog_data *dlg_data,
 	ELOG
 	struct terminal *term = dlg_data->win->term;
 	static int max_label_width;
-	static int *prev_y; /* Assert the uniqueness of y */	/* TODO: get rid of this !! --Zas */
+	static uintptr_t prev_y; /* Assert the uniqueness of y; only the address is compared */	/* TODO: get rid of this !! --Zas */
 	char *label = widget_data->widget->text;
 	struct color_pair *text_color = NULL;
 	int label_width = 0;
@@ -121,11 +121,11 @@ dlg_format_field(struct dialog_data *dlg_data,
 
 	if (label && *label && float_label) {
 		label_width = strlen(label);
-		if (prev_y == y) {
+		if (prev_y == (uintptr_t)y) {
 			int_lower_bound(&max_label_width, label_width);
 		} else {
 			max_label_width = label_width;
-			prev_y = y;
+			prev_y = (uintptr_t)y;
 		}
 
 		/* Right align the floating label up against the

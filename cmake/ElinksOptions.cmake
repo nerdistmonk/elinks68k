@@ -1,6 +1,18 @@
 # Build options. Names follow the former Meson options: upper case,
 # "-" replaced by "_", prefixed with ELINKS_ (e.g. 256-colors -> ELINKS_256_COLORS).
 
+# A profile (cmake/profiles/<name>.cmake) presets option values before the
+# defaults below; values given with -D still take precedence.
+set(ELINKS_PROFILE "" CACHE STRING "feature profile from cmake/profiles (e.g. macos)")
+if(ELINKS_PROFILE)
+	set(_elinks_profile_file "${CMAKE_CURRENT_LIST_DIR}/profiles/${ELINKS_PROFILE}.cmake")
+	if(NOT EXISTS "${_elinks_profile_file}")
+		message(FATAL_ERROR "Unknown ELINKS_PROFILE '${ELINKS_PROFILE}': ${_elinks_profile_file} not found")
+	endif()
+	include("${_elinks_profile_file}")
+	unset(_elinks_profile_file)
+endif()
+
 option(ELINKS_256_COLORS "256 color support" OFF)
 option(ELINKS_88_COLORS "88 color support" OFF)
 option(ELINKS_APIDOC "whether to generate API docs with doxygen" ON)
@@ -34,6 +46,7 @@ option(ELINKS_GUILE "Guile support" OFF)
 option(ELINKS_HTMLDOC "whether to build html docs" ON)
 option(ELINKS_HTML_HIGHLIGHT "HTML highlighting using DOM engine" OFF)
 option(ELINKS_IDN "international domain names support" ON)
+option(ELINKS_INTERLINK "interlink (master/slave instances) support, where sys/un.h is available" ON)
 option(ELINKS_IPV6 "IPv6 support" ON)
 option(ELINKS_KITTY "support for kitty graphics protocol" OFF)
 option(ELINKS_LARGEFILE "support for large files" ON)

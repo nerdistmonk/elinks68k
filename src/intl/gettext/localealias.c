@@ -215,22 +215,23 @@ read_alias_file(const char *fname, int fname_len)
 							      value_len :
 							      1024));
 					char *new_pool =
-						(char *) realloc(string_space,
-								 new_size);
+						(char *) malloc(new_size);
 					if (new_pool == NULL)
 						return added;
 
-					if (string_space != new_pool) {
+					/* Rebase while the old pool is still valid. */
+					if (string_space) {
 						size_t i;
 
+						memcpy(new_pool, string_space,
+						       string_space_act);
 						for (i = 0; i < nmap; i++) {
-							map[i].alias +=
-								new_pool -
-								string_space;
-							map[i].value +=
-								new_pool -
-								string_space;
+							map[i].alias = new_pool
+								+ (map[i].alias - string_space);
+							map[i].value = new_pool
+								+ (map[i].value - string_space);
 						}
+						free(string_space);
 					}
 
 					string_space = new_pool;

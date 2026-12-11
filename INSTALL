@@ -47,6 +47,11 @@ submit the newer version.
   Installation directories use the standard GNUInstallDirs variables, e.g.
   -DCMAKE_INSTALL_PREFIX=/usr or -DCMAKE_INSTALL_DOCDIR=share/doc/elinks.
 
+  A feature profile from cmake/profiles/ presets a whole set of options, e.g.
+  -DELINKS_PROFILE=macos (the 68k Mac OS feature set); -D options given on the
+  command line still override it.  "cmake --preset macos-min" builds that
+  profile natively into build-macos-min/.
+
   Usually, even after strip, the ELinks binary can measure a lot, but you can
 radically reduce the resulting binary size by throwing out stuff you don't like.
 Detailed discussion of reducing the executable size can be found in

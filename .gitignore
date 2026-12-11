@@ -7,3 +7,5 @@ elinks
 *.obj
 src/elinks.exe
 test/server/__pycache__
+/build/
+/build-*/
