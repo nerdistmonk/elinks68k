@@ -469,6 +469,31 @@ Status: done (not yet committed).
 ### M7 — Polish and release
 - Memory/cache tuning, performance pass, docs (build + install), `.sit`/`.dsk` release.
 
+Status: in progress.
+- Test page: 165 KB generated HTML (60 sections of text, link lists and tables), served
+  by `python3 -m http.server` and loaded over slirp. Idle ELinks uses about 1 MB of its
+  15.6 MB heap.
+- **Out of memory (fixed).** The page used up the whole heap; ELinks then looped in
+  `patience()` retries (3 s `sleep` each) and parser assertions for many minutes. Cause
+  (upstream, commit faff6b9b): `set_hline()` in `document/html/renderer.c` reserves
+  `charslen * 20` cells per line for ASCII replacements, and lines keep that allocation.
+  The replacements exist only with `CONFIG_CODEPOINT`, which we don't build, so the
+  20x reserve is now limited to that option. Linux peak (massif) fell from 50.6 MB to
+  7.2 MB with byte-identical `-dump` output; on the Mac the page now peaks at 6 MB.
+- **Slow render (open).** At IIci speed (25 MHz) the page took about 22 minutes, almost
+  all after the download finished. About 80% of PC samples are in the Memory Manager
+  (System patches near 0x71318 and ROM) under `malloc`, with 9+ MB still free. The page
+  makes about 62,000 allocations (valgrind on Linux); Retro68's `malloc` is one `NewPtr`
+  per block and `NewPtr` walks the heap from the bottom, so cost grows with the number
+  of live blocks. More RAM does not help. Proposal awaiting approval: dlmalloc (public
+  domain) in the Mac build, taking large `NewPtr` chunks and sub-allocating; memory it
+  takes is not returned to the system while ELinks runs.
+- Seen while testing, not yet looked at: the `g` that opens Go to URL sometimes also
+  lands in the URL field.
+- Out-of-memory recovery is poor: after failed allocations, `kill_html_stack_item()`
+  loops in `parse_html()` and `done_html_parser_state()` spin on the immortal root
+  element, and redraws keep failing; avoiding OOM is the practical fix.
+
 ### M8 — JavaScript (later)
 - Port libdom/libcss/libparserutils/libwapcaplet/libhubbub + QuickJS-ng under CMake
   for Retro68; JS without libcurl fetch.
@@ -480,7 +505,8 @@ Status: done (not yet committed).
   supplied MPW 3.5 GM with Universal Interfaces 3.4.
 - BearSSL handshake speed on a 25 MHz 68030 (RSA-2048 verify, ECDHE) — measure in M6.
 - BearSSL has no TLS 1.3; TLS 1.3-only servers will fail.
-- Modern pages and memory: ELinks DOM/document size on 8–16 MB machines.
+- Modern pages and memory: ELinks DOM/document size on 8–16 MB machines. See M7:
+  `NewPtr`-per-`malloc` makes large pages very slow.
 - C++17 sources (`src/protocol/map.cpp`, `src/terminal/map.cpp`, `src/util/memcount.cpp`)
   need Retro68's libstdc++; consider replacing if code size is a problem.
 - Upstream merges: upstream ELinks still uses Meson; build changes from upstream must be

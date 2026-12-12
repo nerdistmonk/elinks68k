@@ -437,8 +437,17 @@ set_hline(struct html_context *html_context, const char *chars, int charslen,
 		 * character, so we must reserve one extra element.  */
 		/* But, ascii replacements complicates this because a single
 		   codepoint may be rendered to as much as 20 chars */
+		/* Those replacements exist only with CONFIG_CODEPOINT.
+		 * Otherwise keep the reserve to one cell per byte: the
+		 * line keeps this allocation, and 20 cells per byte ran
+		 * a 16 MB Mac out of memory on a 165 KB page. */
+#ifdef CONFIG_CODEPOINT
 		orig_length = realloc_line(html_context, document,
 					   Y(y), X(x) + charslen * 20);
+#else
+		orig_length = realloc_line(html_context, document,
+					   Y(y), X(x) + charslen);
+#endif
 		if (orig_length < 0) /* error */
 			return 0;
 
