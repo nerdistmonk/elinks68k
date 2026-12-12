@@ -74,7 +74,7 @@
 #include "util/string.h"
 
 
-#if !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_UNIX) && !defined(CONFIG_OS_WIN32)
+#if !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_MACOS) && !defined(CONFIG_OS_UNIX) && !defined(CONFIG_OS_WIN32)
 long
 os_get_free_mem_in_mib(void)
 {
@@ -83,7 +83,7 @@ os_get_free_mem_in_mib(void)
 }
 #endif
 
-#ifndef CONFIG_OS_DOS
+#if !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_MACOS)
 /* Set a file descriptor to non-blocking mode. It returns a non-zero value
  * on error. */
 int
@@ -212,7 +212,7 @@ get_shell(void)
 
 /* Terminal size */
 
-#if !defined(CONFIG_OS_OS2) && !defined(CONFIG_OS_WIN32) && !defined(CONFIG_OS_DOS)
+#if !defined(CONFIG_OS_OS2) && !defined(CONFIG_OS_WIN32) && !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_MACOS)
 
 static void
 sigwinch(void *s)
@@ -273,7 +273,7 @@ get_terminal_size(int fd, int *x, int *y, int *cw, int *ch)
 
 /* Pipe */
 
-#if defined(CONFIG_OS_UNIX) || defined(CONFIG_OS_BEOS) || defined(CONFIG_OS_RISCOS)
+#if defined(CONFIG_OS_UNIX) || defined(CONFIG_OS_BEOS) || defined(CONFIG_OS_RISCOS) || defined(CONFIG_OS_MACOS)
 
 void
 set_bin(int fd)
@@ -816,7 +816,7 @@ resize_window(int width, int height, int old_width, int old_height)
 
 
 /* Threads */
-#ifdef CONFIG_OS_DOS
+#if defined(CONFIG_OS_DOS) || defined(CONFIG_OS_MACOS)
 int
 start_thread(void (*fn)(void *, int), void *ptr, int l)
 {
@@ -956,7 +956,7 @@ get_input_handle(void)
 
 #endif
 
-#if !defined(CONFIG_OS_WIN32) && !defined(CONFIG_OS_DOS)
+#if !defined(CONFIG_OS_WIN32) && !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_MACOS)
 
 void
 init_osdep(void)
@@ -994,6 +994,7 @@ unblock_stdin(void)
 #endif
 
 
+#ifdef HAVE_TERMIOS_H
 void
 elinks_cfmakeraw(struct termios *t)
 {
@@ -1018,6 +1019,7 @@ elinks_cfmakeraw(struct termios *t)
 	t->c_cc[VMIN] = 1;
 	t->c_cc[VTIME] = 0;
 }
+#endif
 
 #if !defined(CONFIG_MOUSE) || (!defined(CONFIG_GPM) && !defined(CONFIG_SYSMOUSE) && !defined(OS2_MOUSE) && !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_WIN32))
 
@@ -1075,7 +1077,7 @@ get_common_env(void)
 }
 #endif
 
-#if defined(CONFIG_OS_UNIX) || defined(CONFIG_OS_RISCOS)
+#if defined(CONFIG_OS_UNIX) || defined(CONFIG_OS_RISCOS) || defined(CONFIG_OS_MACOS)
 int
 get_system_env(void)
 {

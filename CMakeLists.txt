@@ -13,6 +13,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
+# CMake cannot read the pointer size out of Retro68's linked test programs;
+# GNUInstallDirs warns without it. 68k Mac OS pointers are 32-bit.
+if(CMAKE_SYSTEM_NAME STREQUAL "Retro68" AND NOT CMAKE_SIZEOF_VOID_P)
+	set(CMAKE_SIZEOF_VOID_P 4)
+endif()
+
 include(GNUInstallDirs)
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 include(ElinksOptions)
@@ -178,6 +184,7 @@ set(CONFIG_SCRIPTING ON)
 set(CONFIG_OS_BEOS OFF)
 set(CONFIG_OS_WIN32 OFF)
 set(CONFIG_OS_DOS OFF)
+set(CONFIG_OS_MACOS OFF)
 set(CONFIG_OS_UNIX OFF)
 set(CONFIG_OS_OS2 OFF)
 set(CONFIG_OS_RISCOS OFF)
@@ -187,6 +194,20 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	set(CONFIG_OS_WIN32 ON)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "DOS")
 	set(CONFIG_OS_DOS ON)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Retro68")
+	# 68k Mac OS through the Retro68 toolchain. Baseline: Macintosh IIci.
+	set(CONFIG_OS_MACOS ON)
+	add_compile_options(-m68030 -m68881)
+	add_link_options(-m68030 -m68881)
+	# Only libraries built for the target: keep pkg-config off the host's.
+	set(ENV{PKG_CONFIG_LIBDIR} "${RETRO68_ROOT}/m68k-apple-macos/lib/pkgconfig")
+	unset(ENV{PKG_CONFIG_PATH})
+	# POSIX headers newlib lacks (sockets, dirent), backed by src/osdep/macos.
+	include_directories(BEFORE ${PROJECT_SOURCE_DIR}/src/osdep/macos/include)
+	list(APPEND CMAKE_REQUIRED_INCLUDES ${PROJECT_SOURCE_DIR}/src/osdep/macos/include)
+	if(ELINKS_TEST OR ELINKS_TEST_MAILCAP)
+		message(FATAL_ERROR "The test programs cannot be built for Mac OS; use -DELINKS_TEST=OFF")
+	endif()
 else()
 	set(CONFIG_OS_UNIX ON)
 endif()
@@ -241,6 +262,15 @@ endif()
 include(ElinksSystemChecks)
 include(ElinksDependencies)
 include(ElinksFunctionChecks)
+
+if(CONFIG_OS_MACOS)
+	# Implemented in src/osdep/macos, so the link checks cannot find them.
+	set(HAVE_INET_PTON 1)
+	set(HAVE_INET_NTOP 1)
+	# Retro68's libc has these only as stubs that always fail.
+	set(HAVE_FORK 0)
+	set(HAVE_KILL 0)
+endif()
 
 if(CONFIG_ECMASCRIPT)
 	set(NONSTATIC_INLINE "")

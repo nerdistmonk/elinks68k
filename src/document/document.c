@@ -170,9 +170,12 @@ found_dns(void *data, struct sockaddr_storage *addr, int addrlen)
 
 	if (!ip || !addr) return;
 	s = (struct sockaddr *)addr;
+#ifdef CONFIG_IPV6
 	if (s->sa_family == AF_INET6) {
 		src = &(((struct sockaddr_in6 *)s)->sin6_addr.s6_addr);
-	} else {
+	} else
+#endif
+	{
 		src = &(((struct sockaddr_in *)s)->sin_addr.s_addr);
 	}
 	res = inet_ntop(s->sa_family, src, buf, 64);

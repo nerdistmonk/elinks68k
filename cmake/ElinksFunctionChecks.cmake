@@ -116,6 +116,12 @@ int func(void) { return sysconf(_SC_PAGE_SIZE); }")
 elinks_compiles(HAVE_LC_MESSAGES "#include <locale.h>
 int func(void) { return LC_MESSAGES; }")
 
+# Retro68 links test programs into a format CMake cannot read sizes from;
+# compiling them as a static library leaves the size marker readable.
+if(CMAKE_SYSTEM_NAME STREQUAL "Retro68")
+	set(_elinks_saved_try_type "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
+	set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+endif()
 check_type_size(char SIZEOF_CHAR)
 check_type_size(short SIZEOF_SHORT)
 check_type_size(int SIZEOF_INT)
@@ -123,3 +129,7 @@ check_type_size(long SIZEOF_LONG)
 check_type_size("long long" SIZEOF_LONG_LONG)
 check_type_size(off_t SIZEOF_OFF_T)
 check_type_size(intptr_t SIZEOF_INTPTR_T)
+if(CMAKE_SYSTEM_NAME STREQUAL "Retro68")
+	set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_elinks_saved_try_type}")
+	unset(_elinks_saved_try_type)
+endif()

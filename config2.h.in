@@ -216,6 +216,9 @@
 /* Define if you want: DOS support */
 #cmakedefine CONFIG_OS_DOS
 
+/* Define if you want: 68k Mac OS (Retro68) */
+#cmakedefine CONFIG_OS_MACOS
+
 /* Define if you want: EMX support */
 #cmakedefine CONFIG_OS_OS2
 

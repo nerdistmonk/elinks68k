@@ -103,7 +103,9 @@ struct itrm {
 	struct itrm_out out;		/**< Output */
 
 	timer_id_T timer;		/**< ESC timeout timer */
+#ifdef HAVE_TERMIOS_H
 	struct termios t;		/**< For restoring original attributes */
+#endif
 	void *mouse_h;			/**< Mouse handle */
 	char *orig_title;	/**< For restoring window title */
 

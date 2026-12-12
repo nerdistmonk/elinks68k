@@ -1,4 +1,13 @@
-add_executable(elinks vernum.c)
+if(CONFIG_OS_MACOS)
+	# Retro68: builds elinks.bin (MacBinary), elinks.dsk and elinks.APPL.
+	configure_file(osdep/macos/elinks.r.in
+		${CMAKE_CURRENT_BINARY_DIR}/elinks.r @ONLY)
+	add_application(elinks vernum.c
+		${CMAKE_CURRENT_BINARY_DIR}/elinks.r
+		TYPE APPL CREATOR ELNK)
+else()
+	add_executable(elinks vernum.c)
+endif()
 
 set_source_files_properties(vernum.c PROPERTIES
 	COMPILE_DEFINITIONS "BUILD_ID=\"${ELINKS_BUILD_ID}\"")
@@ -58,4 +67,6 @@ if(ELINKS_TCC_LIB)
 	target_link_libraries(elinks PRIVATE ${ELINKS_TCC_LIB})
 endif()
 
-install(TARGETS elinks RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(NOT CONFIG_OS_MACOS)
+	install(TARGETS elinks RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

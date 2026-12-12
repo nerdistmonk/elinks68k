@@ -1,0 +1,12 @@
+zlib vendored for ELinks68k (used only for the 68k Mac OS build; other
+builds use the system zlib).
+
+Upstream:  https://github.com/madler/zlib
+Release:   v1.4 (tag commit dd9d5c2d62b52e8acb0e678de5768087eedce914)
+
+Copied unmodified: the library sources and headers from the top directory
+(*.c, *.h), LICENSE and README.
+Not copied: contrib/, examples/, test/, doc/, the per-platform directories
+(amiga, msdos, os400, qnx, watcom, win32) and upstream's build files.
+
+Built by third_party/zlib/CMakeLists.txt as a static library.

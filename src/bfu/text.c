@@ -124,7 +124,7 @@ split_line(const char *text2, int max_width, int *cells)
 					 * and quotes too. */
 					while (--split != text) {
 						cells_save--;
-						if (!ispunct(*split)) continue;
+						if (!ispunct((unsigned char) *split)) continue;
 						split++;
 						cells_save++;
 						break;

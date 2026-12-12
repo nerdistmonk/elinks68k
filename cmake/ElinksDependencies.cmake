@@ -13,7 +13,14 @@ if(CONFIG_BACKTRACE AND HAVE_EXECINFO_H)
 	elinks_use(EXECINFO)
 endif()
 
-if(CONFIG_GZIP)
+if(CONFIG_GZIP AND CONFIG_OS_MACOS)
+	# Retro68 has no zlib; build the vendored copy.
+	add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/zlib"
+		"${PROJECT_BINARY_DIR}/third_party/zlib")
+	set(ZLIB_FOUND TRUE)
+	set(ZLIB_TARGET zlib)
+	elinks_use(ZLIB)
+elseif(CONFIG_GZIP)
 	elinks_pkg(ZLIB zlib)
 	if(NOT ZLIB_FOUND)
 		elinks_lib(ZLIB z REQUIRED)

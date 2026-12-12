@@ -3,6 +3,7 @@
 
 #include "osdep/beos/beos.h"
 #include "osdep/dos/dos.h"
+#include "osdep/macos/macos.h"
 #include "osdep/os2/os2.h"
 #include "osdep/riscos/riscos.h"
 #include "osdep/unix/unix.h"
@@ -91,7 +92,9 @@ extern "C" {
 /* We define own cfmakeraw() wrapper because cfmakeraw() is broken on AIX,
  * thus we fix it right away. We can also emulate cfmakeraw() if it is not
  * available at all. Face it, we are just cool. */
+#ifdef HAVE_TERMIOS_H
 void elinks_cfmakeraw(struct termios *t);
+#endif
 
 #ifndef user_appdata_directory
 #define user_appdata_directory() NULL

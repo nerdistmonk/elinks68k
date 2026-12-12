@@ -1,6 +1,10 @@
 {
   "version": 3,
-  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "macos-min",
@@ -11,9 +15,28 @@
       "cacheVariables": {
         "ELINKS_PROFILE": "macos"
       }
+    },
+    {
+      "name": "macos-68k",
+      "displayName": "68k Mac OS application (Retro68)",
+      "description": "Cross-build for System 7 (68030/68040 with FPU) with Retro68; set RETRO68 to the toolchain directory",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-macos-68k",
+      "toolchainFile": "$env{RETRO68}/m68k-apple-macos/cmake/retro68.toolchain.cmake",
+      "cacheVariables": {
+        "ELINKS_PROFILE": "macos",
+        "CMAKE_BUILD_TYPE": "MinSizeRel"
+      }
     }
   ],
   "buildPresets": [
-    { "name": "macos-min", "configurePreset": "macos-min" }
+    {
+      "name": "macos-min",
+      "configurePreset": "macos-min"
+    },
+    {
+      "name": "macos-68k",
+      "configurePreset": "macos-68k"
+    }
   ]
 }

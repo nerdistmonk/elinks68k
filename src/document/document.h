@@ -379,7 +379,7 @@ extern struct module document_module;
  * (Unpaired surrogates should be rejected, so that the ECMAScript
  * interface can convert the access key to UTF-16.)
  * For now, we only support simple printable character.  */
-#define accesskey_string_to_unicode(s) (((s)[0] && !(s)[1] && isprint((s)[0])) ? (s)[0] : 0)
+#define accesskey_string_to_unicode(s) (((s)[0] && !(s)[1] && isprint((unsigned char) (s)[0])) ? (s)[0] : 0)
 
 int find_tag(struct document *document, char *name, int namelen);
 

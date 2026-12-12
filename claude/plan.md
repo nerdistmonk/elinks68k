@@ -5,7 +5,8 @@
 | Area | Decision |
 |---|---|
 | Target OS | System 7.6.1, 68k |
-| Baseline machine | Macintosh IIci: 68030 + 68882 FPU, Color QuickDraw (`-m68030 -m68881`) |
+| Baseline machine | Macintosh IIci (68030 + 68882) and Quadra 650 (68040), both with FPU, Color QuickDraw; one binary built with `-m68030 -m68881` (Retro68's `m68020` FPU multilib) |
+| Memory partition | `SIZE`: 16 MB preferred, 8 MB minimum |
 | Toolchain | Retro68 (GCC), **Apple Universal Interfaces 3.4** (Multiversal lacks Open Transport) |
 | Build system | **CMake only.** Meson and autotools are removed. CMake builds both native Linux and the Retro68 Mac target |
 | Networking | **Open Transport only** (no MacTCP) |
@@ -18,6 +19,17 @@
 ## Prerequisites
 
 - Retro68 built for m68k **with Universal Interfaces 3.4** (from MPW 3.5 GM; user must supply, not redistributable).
+  - Built here (Dec 2026, upstream 64893d42a): `git clone --depth 1` + `git submodule update
+    --init --depth 1`; Universal Interfaces copied from the decoded MPW image into
+    `InterfacesAndLibraries/` with the copy loop of `install-universal-interfaces.sh`
+    (`hcopy -r`, `-m` for SharedLibraries); `apt-get install libmpfr-dev libmpc-dev texinfo
+    libboost-{dev,wave-dev,filesystem-dev,thread-dev,regex-dev,program-options-dev,test-dev}`;
+    then `../Retro68/build-toolchain.bash --no-ppc --universal --clean-after-build --ninja`
+    (about 2 h on 2 cores). Toolchain in `Retro68-build/toolchain`.
+  - Disk: libstdc++ builds about 530 MB of precompiled headers per multilib (five of
+    them) that are never installed. With little free disk, set `pch_build =` in each
+    `gcc-build/m68k-apple-macos/**/libstdc++-v3/include/Makefile` once configured and
+    delete the `*.gch` already built.
   - Use upstream `autc04/Retro68` (active, GCC 16.1.0 as of Dec 2026). None of its forks
     is ahead in any useful way (checked Dec 2026). Upstream has `install-universal-interfaces.sh`.
   - Supplied: `mpw-gm.img_0.bin` is MacBinary NDIF with ADC-compressed chunks; decode it to
@@ -85,7 +97,7 @@ New `src/osdep/macos/`:
 6. **Stubbed / disabled on Mac**: `fork`/`exec`/`start_thread` callers (external
    viewers, CGI, mailcap, `exec_thread` in terminal.c/kbd.c), signals, interlink,
    `getifaddrs`, terminal size ioctls.
-7. **Memory**: `SIZE` resource preferred 8 MB / minimum 4 MB to start; tune cache
+7. **Memory**: `SIZE` resource preferred 16 MB / minimum 8 MB; tune cache
    size defaults down; check heap fragmentation on large pages. Code is one segment
    or Retro68 multi-segment as size requires.
 
@@ -223,6 +235,57 @@ Status: done (not yet committed).
   icons, `MENU`), `.APPL`/`.dsk` output via Retro68's `add_application`.
 - `src/osdep/macos/` skeleton: virtual fd layer, stubs, confdir.
 - Exit: application launches on System 7.6.1 and shows a window; quits cleanly.
+
+Status: done (not yet committed), except `BNDL` and icons (need artwork).
+- CMake: `CMAKE_SYSTEM_NAME` Retro68 sets `CONFIG_OS_MACOS`, `-m68030 -m68881`, Retro68's
+  `add_application` (creator `ELNK`), resources from `src/osdep/macos/elinks.r.in`
+  (`SIZE` 16/8 MB, high-level-event aware; `vers`; `MBAR`/`MENU` Apple, File, Edit; About
+  `ALRT`). Preset `macos-68k` (needs `RETRO68`; MinSizeRel; `build-macos-68k/`).
+  pkg-config is pointed at the toolchain so host libraries cannot leak in. CMake
+  cannot read sizes from Retro68's linked test programs: `CMAKE_SIZEOF_VOID_P` is set
+  to 4 and the type-size checks compile static libraries. `fork`/`kill` are Retro68
+  stubs and are forced off. Tests and docs cannot be built for the Mac.
+- zlib 1.4 vendored in `third_party/zlib/` (Mac only; Linux uses the system zlib).
+- `src/osdep/macos/`: Mac files include Toolbox headers, `macos.c` ELinks headers, joined
+  by `macintern.h` (plain C):
+  - `include/`: `sys/socket.h`, `netinet/in.h`, `arpa/inet.h`, `netdb.h`, `dirent.h`,
+    `utime.h` (newlib lacks them); first on the include path, so the header checks
+    find them and shared code is unchanged.
+  - `vfd.c`, `files.c`, `sys.c` replace every symbol of Retro68's `syscalls.o`
+    (`_open_r`, `_read_r`, ... `_exit`), so newlib's stdio goes through them too.
+    Descriptors: 0 console in, 1-2 console out (dropped until M4), pipes, files.
+    `select()` handles Mac events while it waits.
+  - Files: POSIX paths `/Volume/Folder/file` <-> HFS `Volume:Folder:file` (HFS `/` is POSIX
+    `:`); relative paths against an own cwd (initially the app folder); `/` lists the
+    volumes; full HFS paths up to 255 bytes. stat, open (O_CREAT/EXCL/TRUNC/APPEND),
+    mkdir, rmdir, unlink, rename (replaces the target; FSSpec calls, since `HRename`
+    rejects a plain new name with a full old path, bdNamErr), utime, access, chdir,
+    getcwd, opendir/readdir. New files are `TEXT`/`ttxt`. Mac errors mapped to errno.
+  - `net.c`: socket calls fail (`ENETDOWN`) until M5; `inet_aton/addr/ntoa/pton/ntop`
+    complete.
+  - `app.c`: Toolbox start-up, menus, required Apple events (Quit from the Finder's Shut
+    Down), window sized for 80x25 Monaco 9 (measured in the window's own port;
+    measuring in the Window Manager port changed every application's menu font),
+    About alert, desk accessories, close box and File > Quit set `program.terminate`.
+  - Config dir: `ELINKS_CONFDIR` = `System Folder:Preferences:ELinks` (FindFolder).
+- Shared code: `termios` use made conditional on `HAVE_TERMIOS_H` (kbd.c, itrm.h,
+  osdep.c/h); `osdep.c` Mac branches (pipes, `start_thread` as DOS, own init and terminal
+  size); `found_dns()` used `AF_INET6` without `CONFIG_IPV6`; `charsets.c` label only used
+  with iconv; ctype calls on `char` cast to `unsigned char` (newlib warns; signed char
+  is undefined behaviour) in conv.h, uri.c, color.c, document.h, task.c, bfu/text.c.
+- Build: warning-free, 1.2 MB application (MinSizeRel).
+- Checked on Basilisk68k (IIci ROM, System 7.6.1, `claude/mac/run-mac.sh` +
+  `mac-shutdown.sh`): launches from Startup Items and shows its window; Apple menu
+  (About, desk accessories), About alert, File > Quit, close box and the Finder's Shut
+  Down with ELinks running all quit cleanly; `Preferences:ELinks` is created and
+  `bookmarks` is saved through the secure-save rename. Found and fixed on the way:
+  `fdopen()` failing (descriptors now keep their access mode for `F_GETFL`) and the
+  `HRename` error above, both shown by a temporary log written with raw File Manager
+  calls.
+- Linux: profile, default, GnuTLS builds at `-O0`/`-O2` warning-free, tests pass; the
+  terminal settings are restored on exit.
+- Notes for later: `malloc` is one `NewPtr` per block (Retro68); expect heap
+  fragmentation (M7). Retro68's Rez turns `\n` into LF; Mac text needs `\r`.
 
 ### M4 — Console window
 - ANSI interpreter, colour grid, keyboard, resize, menus, mouse, clipboard.

@@ -152,7 +152,7 @@ decode_hex_color:
 			 * treat it as such. */
 			int len = 0;
 
-			while (len < slen && isxdigit(str[len])) len++;
+			while (len < slen && isxdigit((unsigned char) str[len])) len++;
 
 			if (len == slen) goto decode_hex_color;
 		}

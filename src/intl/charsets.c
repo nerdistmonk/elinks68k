@@ -1420,7 +1420,9 @@ repeat:
 #endif
 	/* Iterate ;-) */
 
+#ifdef HAVE_ICONV
 out:
+#endif
 	while (charspos < charslen) {
 		const char *translit;
 

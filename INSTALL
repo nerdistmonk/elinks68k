@@ -52,6 +52,18 @@ submit the newer version.
   command line still override it.  "cmake --preset macos-min" builds that
   profile natively into build-macos-min/.
 
+  The 68k Mac OS application (System 7, 68030 or 68040 with FPU) is
+  cross-built with Retro68 (https://github.com/autc04/Retro68) set up with
+  Apple's Universal Interfaces 3.4, which include Open Transport:
+
+	 $ RETRO68=/path/to/Retro68-build/toolchain cmake --preset macos-68k
+	 $ cmake --build --preset macos-68k
+
+  This makes build-macos-68k/src/elinks.bin (MacBinary), elinks.dsk (a disk
+  image holding the application) and elinks.APPL.  The Mac build uses the
+  bundled zlib (third_party/zlib) and BearSSL; it cannot build the
+  documentation or the test programs.
+
   Usually, even after strip, the ELinks binary can measure a lot, but you can
 radically reduce the resulting binary size by throwing out stuff you don't like.
 Detailed discussion of reducing the executable size can be found in

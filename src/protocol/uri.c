@@ -204,7 +204,7 @@ get_protocol_length(const char *url)
 	/* RFC1738:
 	 * scheme  = 1*[ lowalpha | digit | "+" | "-" | "." ]
 	 * (but per its recommendations we accept "upalpha" too) */
-	while (isalnum(*end) || *end == '+' || *end == '-' || *end == '.')
+	while (isalnum((unsigned char) *end) || *end == '+' || *end == '-' || *end == '.')
 		end++;
 
 	/* Now we make something to support our "IP version in protocol scheme
@@ -1585,7 +1585,7 @@ decode_uri_for_display(char *src)
 	decode_uri(src);
 
 	for (; *src; src++)
-		if (!isprint(*src) || iscntrl(*src))
+		if (!isprint((unsigned char) *src) || iscntrl((unsigned char) *src))
 			*src = '*';
 }
 

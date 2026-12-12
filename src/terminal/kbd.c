@@ -265,6 +265,7 @@ static int
 setraw(struct itrm *itrm, int save_orig)
 {
 	ELOG
+#ifdef HAVE_TERMIOS_H
 	struct termios t;
 
 	memset(&t, 0, sizeof(t));
@@ -294,6 +295,10 @@ setraw(struct itrm *itrm, int save_orig)
 #endif
 	t.c_oflag |= OPOST;
 	if (tcsetattr(itrm->in.ctl, TCSANOW, &t)) return -1;
+#else
+	/* No terminal settings to change; there is no erase character. */
+	itrm->verase = -1;
+#endif
 
 	return 0;
 }
@@ -462,7 +467,9 @@ block_itrm(void)
 	ditrm->in.queue.len = 0;
 	unhandle_terminal_resize(ditrm->in.ctl);
 	send_done_sequence(ditrm->out.std, ditrm->altscreen);
+#ifdef HAVE_TERMIOS_H
 	tcsetattr(ditrm->in.ctl, TCSANOW, &ditrm->t);
+#endif
 	unhandle_itrm_stdin(ditrm);
 	suspend_mouse(ditrm->mouse_h);
 }
@@ -495,7 +502,9 @@ free_itrm(struct itrm *itrm)
 		disable_mouse();
 #endif
 		send_done_sequence(itrm->out.std, itrm->altscreen);
+#ifdef HAVE_TERMIOS_H
 		tcsetattr(itrm->in.ctl, TCSANOW, &itrm->t);
+#endif
 	}
 
 	mem_free_set(&itrm->orig_title, NULL);

@@ -153,7 +153,7 @@ check_malicious_uri(struct uri *uri)
 		int length, trailing_dots;
 
 		for (length = 0; pos[length] != '\0'; length++)
-			if (!(isalnum(pos[length]) || pos[length] == '.'))
+			if (!(isalnum((unsigned char) pos[length]) || pos[length] == '.'))
 				break;
 
 		/* Wind back so that the TLD part is checked correctly. */
@@ -170,7 +170,7 @@ check_malicious_uri(struct uri *uri)
 
 		pos += length;
 
-		while (*pos && (!isalnum(*pos) || *pos == '.'))
+		while (*pos && (!isalnum((unsigned char) *pos) || *pos == '.'))
 			pos++;
 	}
 

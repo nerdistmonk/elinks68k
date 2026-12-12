@@ -1,0 +1,92 @@
+/* Resources of the 68k Mac OS application. Configured by CMake into the
+ * build directory (the version comes from the project). */
+
+#include "Processes.r"
+#include "Menus.r"
+#include "MacTypes.r"
+#include "Dialogs.r"
+
+resource 'SIZE' (-1) {
+	reserved,
+	acceptSuspendResumeEvents,
+	reserved,
+	canBackground,
+	doesActivateOnFGSwitch,
+	backgroundAndForeground,
+	dontGetFrontClicks,
+	ignoreChildDiedEvents,
+	is32BitCompatible,
+	isHighLevelEventAware,
+	onlyLocalHLEvents,
+	notStationeryAware,
+	dontUseTextEditServices,
+	reserved,
+	reserved,
+	reserved,
+	16 * 1024 * 1024,	/* preferred */
+	8 * 1024 * 1024		/* minimum */
+};
+
+/* The numeric part is BCD with one digit for the minor version, which
+ * cannot hold 0.20.1; the Finder shows the strings. */
+resource 'vers' (1) {
+	0x00, 0x00, release, 0, verUS,
+	"@PROJECT_VERSION@",
+	"ELinks @PROJECT_VERSION@ for 68k Mac OS"
+};
+
+resource 'MBAR' (128) {
+	{ 128, 129, 130 }
+};
+
+resource 'MENU' (128) {
+	128, textMenuProc, 0x7FFFFFFD, enabled, apple,
+	{
+		"About ELinks\0xC9", noIcon, noKey, noMark, plain;
+		"-", noIcon, noKey, noMark, plain
+	}
+};
+
+resource 'MENU' (129) {
+	129, textMenuProc, allEnabled, enabled, "File",
+	{
+		"Quit", noIcon, "Q", noMark, plain
+	}
+};
+
+resource 'MENU' (130) {
+	130, textMenuProc, 0, enabled, "Edit",
+	{
+		"Undo", noIcon, "Z", noMark, plain;
+		"-", noIcon, noKey, noMark, plain;
+		"Cut", noIcon, "X", noMark, plain;
+		"Copy", noIcon, "C", noMark, plain;
+		"Paste", noIcon, "V", noMark, plain;
+		"Clear", noIcon, noKey, noMark, plain
+	}
+};
+
+resource 'ALRT' (128, purgeable) {
+	{ 60, 60, 160, 400 },
+	128,
+	{
+		OK, visible, sound1;
+		OK, visible, sound1;
+		OK, visible, sound1;
+		OK, visible, sound1
+	},
+	alertPositionMainScreen
+};
+
+/* Mac OS breaks lines at CR; Retro68's Rez makes \n a LF. */
+resource 'DITL' (128, purgeable) {
+	{
+		{ 70, 260, 90, 328 },
+		Button { enabled, "OK" };
+
+		{ 10, 20, 60, 328 },
+		StaticText { disabled,
+			"ELinks @PROJECT_VERSION@ for 68k Mac OS\r"
+			"Text-mode web browser" }
+	}
+};

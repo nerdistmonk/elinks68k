@@ -202,8 +202,8 @@ static inline void
 convert_to_lowercase(char *string, int length)
 {
 	for (length--; length >= 0; length--)
-		if (isupper(string[length]))
-			string[length] = tolower(string[length]);
+		if (isupper((unsigned char) string[length]))
+			string[length] = tolower((unsigned char) string[length]);
 }
 
 /* Convert uppercase letters in @string with the given @length to lowercase
