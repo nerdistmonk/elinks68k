@@ -499,13 +499,16 @@ Status: in progress.
   - Result, uncached load of the test page: IIci 57 s, Quadra 650 14 s (was 22 min on
     the IIci). File > Flush all caches raised free memory from 4.6 to 6.4 MB, so
     trimming returns memory.
+- Docs: `MACOS.md` (requirements, install, build with the GCC-Lite toolchain, emulator
+  testing, third-party code). Release (user): `elinks.dsk` and `elinks.bin`, no `.sit`.
 - **Memory with two copies of the page cached:** 11 MB used of 15.6 MB. ELinks keeps up
   to 5 formatted documents (`document.cache.format.size`) and 10 MB of raw data
   (`document.cache.memory.size`); one formatted copy of this page is about 4 MB on the
   68k (16-byte `struct screen_char` per cell). Decided (user): keep the default cache
   settings.
-- Seen while testing, not yet looked at: the `g` that opens Go to URL sometimes also
-  lands in the URL field.
+- Not a bug: the `g` seen in the Go to URL field. On first use, dismissing the Welcome
+  box opens Go to URL by itself (`session/session.c`, `first_use`), so the test's `g`
+  was typed into the field. Linux does the same.
 - Out-of-memory recovery is poor: after failed allocations, `kill_html_stack_item()`
   loops in `parse_html()` and `done_html_parser_state()` spin on the immortal root
   element, and redraws keep failing; avoiding OOM is the practical fix.
