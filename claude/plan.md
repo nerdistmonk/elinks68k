@@ -499,8 +499,11 @@ Status: in progress.
   - Result, uncached load of the test page: IIci 57 s, Quadra 650 14 s (was 22 min on
     the IIci). File > Flush all caches raised free memory from 4.6 to 6.4 MB, so
     trimming returns memory.
-- Docs: `MACOS.md` (requirements, install, build with the GCC-Lite toolchain, emulator
-  testing, third-party code). Release (user): `elinks.dsk` and `elinks.bin`, no `.sit`.
+- Docs: `README.md` (replaces upstream's; requirements, install, build with the GCC-Lite
+  toolchain, emulator testing, third-party code). Release (user): `elinks.dsk` and
+  `elinks.bin`, no `.sit`, kept in `release/` and linked from `README.md` (agents cannot
+  create GitHub releases). Version 0.1 is tag `v0.1-m7` (commit `d3c2730c`), built from a
+  clean clone with 0 warnings and smoke-tested in the emulator.
 - **Memory with two copies of the page cached:** 11 MB used of 15.6 MB. ELinks keeps up
   to 5 formatted documents (`document.cache.format.size`) and 10 MB of raw data
   (`document.cache.memory.size`); one formatted copy of this page is about 4 MB on the

@@ -1,69 +1,105 @@
-# \# ELinks - an advanced web browser
+# ELinks for 68k Mac OS
 
-ELinks is an advanced and well-established feature-rich text mode web
-(HTTP/FTP/..) browser. ELinks can render both frames and tables, is
-highly customizable and can be extended via scripts. It is very portable
-and runs on a variety of platforms.
+ELinks68k runs ELinks as an ordinary application on classic Mac OS: the text-mode
+browser in a window of its own, with HTTP, HTTPS (BearSSL), Gopher and Gemini over Open
+Transport. The work and its status are recorded in `claude/plan.md`.
 
-The ELinks official website is available at <http://elinks.cz/>.
+## Requirements
 
-Please see the SITES file for mirrors or other recommended sites. If you
-want to install ELinks on your computer, see the INSTALL file for
-further instructions.
+- A 68030 or 68040 Mac **with an FPU** (the application is built with `-m68030 -m68881`;
+  there is no check at startup, so it will not run on a machine without one).
+- System 7 with **Open Transport** and TCP/IP configured. Tested on System 7.6.1 with
+  Open Transport 1.1.2; other versions are untested.
+- Memory: the application asks for 16 MB and needs at least 8 MB (Finder's Get Info
+  can change this). Large pages need the memory: a 165 KB HTML page takes about 4 MB
+  once formatted.
 
-A good starting point is documentation files available in doc/,
-especially the file index.txt.
+Timings measured on Basilisk68k, whose speed limit matches the real machines: a 165 KB
+page loads in 57 s on a IIci (25 MHz 68030) and 14 s on a Quadra 650 (33 MHz 68040).
+An HTTPS connection with certificate checking takes about 30 s to the first response
+on a IIci and 10 s on a Quadra 650.
 
-If you want to request features or report bugs, see community
-information at <http://elinks.cz/community.html> and feedback
-information available at <http://elinks.cz/feedback.html>.
+## Install
 
-If you want to write some patches, please first read the doc/hacking.txt
-document.
+The [`release`](release) folder has the current build (version 0.1, tag `v0.1-m7`,
+commit `d3c2730c`) in two forms, holding the same application:
 
-If you want to add a new language or update the translation for an
-existing one, please read po/README document.
+- [`release/elinks.dsk`](release/elinks.dsk): a 1.6 MB HFS disk image holding the
+  application `elinks`. Mount it in an emulator and copy the application to your disk.
+- [`release/elinks.bin`](release/elinks.bin): the application in MacBinary, for
+  transfer by network or other tools; decode it with StuffIt Expander or similar.
 
-If you want to write some documentation, well, you’re welcome! ;)
+SHA-256:
 
-# Historical notes
+```
+9bd0ef08aae57fb3274caca4c4ebd1951f87d8abd1c6df687820c65fd70c7060  elinks.bin
+3f515512bf239b926eac2b00cb45ff183f36a91386b8ef13ff44eb08dc865648  elinks.dsk
+```
 
-Initially, ELinks was a development version of Links (Lynx-like text WWW
-browser), with more liberal features policy and development style. Its
-purpose was to provide an alternative to Links, and to test and tune
-various new features, but still provide good rock-solid releases inside
-stable branches.
+On first start ELinks creates `System Folder:Preferences:ELinks`, which holds its
+configuration (`elinks.conf`), bookmarks, other saved state and `random_seed` (state for
+the TLS random generator; delete it if the folder is copied to another Mac).
 
-Why not contribute to Links instead? Well, first I made a bunch of
-patches for the original Links, but Mikulas wasn’t around to integrate
-them, so I started releasing my fork. When he came back, a significant
-number of them got refused because Mikulas did not like them as he just
-wouldn’t have any use for them himself. He aims to keep Links at a
-relatively closed feature set and merge only new features which he
-himself needs. It has the advantage that the tree is very narrow and the
-code is small and contains very little bloat.
+Notes:
 
-ELinks, on the contrary, aims to provide a full-featured web browser,
-superior to both lynx and w3m and with the power (but not slowness and
-memory usage) of Mozilla, Konqueror and similar browsers. However, to
-prevent drastic bloating of the code, the development is driven in the
-course of modularization and separation of add-on modules (like cookies,
-bookmarks, ssl, scripting etc).
+- The window is a terminal of Monaco 9 cells; resize or zoom it to change the number of
+  rows and columns. Press Esc for ELinks' menus. The Mac menus have About, Quit
+  (Command-Q), and Copy and Paste, which use the Mac clipboard.
+- Host names are looked up by Open Transport (DNS, or the `Hosts` file in the System
+  Folder).
+- HTTPS uses the Mozilla root certificates built into ELinks. To trust another CA, put
+  its certificate (PEM) in a file and set `connection.ssl.trusted_ca_file` (Setup >
+  Options manager) to its POSIX-style path, such as `/Macintosh HD/ca.pem`, where the
+  first part is the volume name. BearSSL has no TLS 1.3, so TLS 1.3-only servers fail.
 
-For more details about ELinks history, please see
-<http://elinks.cz/history.html>.
+## Build
 
-If you are more interested in the history and various Links clones and
-versions, you can examine the website at <https://web.archive.org/web/20100925114203/http://links.sourceforge.net/>.
+The application is cross-compiled on Linux (tested on Ubuntu 24.04, x86_64) with
+Retro68.
 
-Old ELinks team lost interest in ELinks development somehow. felinks
-(fork of elinks) is continuation of elinks based on the master branch of
-the original elinks repo with main releases (new features and other
-incompatible changes) no more often than 1 yearly, and point releases
-(bugfixes) no more often than once a month.
+1. Host packages: `cmake ninja-build hfsutils p7zip-full` and the toolchain's runtime
+   libraries (`libboost-filesystem1.83.0 libboost-program-options1.83.0
+   libboost-wave1.83.0 libboost-thread1.83.0 libmpfr6 libmpc3 libgmp10 zlib1g`).
+2. Toolchain: get `retro68-m68k-64893d42a-linux-x86_64.tar.7z` from
+   [nerdistmonk/GCC-Lite](https://github.com/nerdistmonk/GCC-Lite) (see its
+   `retro68.md`) and unpack it:
+   ```sh
+   7z x retro68-m68k-64893d42a-linux-x86_64.tar.7z -so | tar -x -C ~/retro68
+   ```
+   Or build Retro68 from source (`autc04/Retro68`, `build-toolchain.bash --no-ppc
+   --universal`), which takes about two hours.
+3. Apple's **Universal Interfaces 3.4** (from MPW 3.5 GM) are required for Open Transport
+   and are not redistributable. Install them from your own copy, a raw HFS disk image
+   with an `Interfaces&Libraries` folder:
+   ```sh
+   ~/retro68/toolchain/universal-setup/install-universal.sh devkit.img
+   ```
+   (A Disk Copy/NDIF image must first be converted to raw HFS.)
+4. Configure and build:
+   ```sh
+   RETRO68=~/retro68/toolchain cmake --preset macos-68k
+   PATH=~/retro68/toolchain/bin:$PATH cmake --build build-macos-68k
+   ```
+   The results are in `build-macos-68k/src/`: `elinks.bin` (MacBinary), `elinks.dsk`
+   (HFS image) and `elinks.APPL`.
 
-Repository was renamed to elinks on 2020-12-01 with Petr’s approval.
+The build must be free of warnings. For a native Linux build of the same feature set
+(useful for testing and sanitizers), use the `macos-min` preset; add
+`-DELINKS_TEST=ON` and run `ctest --test-dir build-macos-min` for the tests.
 
-Main repo is at <https://github.com/rkd77/elinks.git>.
+## Testing in an emulator
 
-vim: textwidth=80
+`claude/mac/run-mac.sh` starts Basilisk68k (IIci ROM, System 7.6.1) from a copy of
+the test disk with the application in Startup Items, and `claude/mac/mac-shutdown.sh`
+shuts the guest down. Always quit
+the guest with Special > Shut Down; killing the emulator damages the disk image. In the
+emulator's preferences, `ether slirp` gives the guest network access (the host is
+10.0.2.2), and `cpulimit true` with `cpuspeed 25` or `33` gives IIci or Quadra 650 speed.
+
+## Third-party code
+
+- `third_party/bearssl`: BearSSL (MIT).
+- `third_party/dlmalloc`: Doug Lea's malloc 2.8.6 (CC0), used as `malloc` on the Mac.
+- `third_party/zlib`: zlib (zlib licence).
+
+ELinks itself is under the GNU GPL version 2 (see `COPYING`).
