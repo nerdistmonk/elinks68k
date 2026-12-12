@@ -363,9 +363,9 @@ Status: done (not yet committed).
   down from the Special menu.
 - Emulator notes: Basilisk68k swaps Option and Command by default (`swap_opt_cmd`), so
   under xdotool Alt is Command and Super is Option. The guest's colour depth is set in
-  Monitors and kept in PRAM (`displaycolordepth` did not change it). After switching
-  applications with the Application menu, xdotool Command keys sometimes went to the
-  previous application, also between the Finder and SimpleText without ELinks.
+  Monitors and kept in PRAM (`displaycolordepth` did not change it). The test disk gives
+  focus to the window under the pointer (focus follows the mouse): park the pointer over
+  the ELinks window before sending keys, or they go to whatever window is under it.
 - Linux: profile at `-O0` and `-O2` and an ASan/UBSan (`-O1`) build are warning-free,
   5/5 tests pass; an interactive ASan/UBSan session (`<hr>` page, directory listing, Go to
   URL, quit) exits 0 with no reports.
@@ -373,6 +373,50 @@ Status: done (not yet committed).
 ### M5 — Open Transport networking
 - OT socket shim, async DNS, integration in `mac_select`.
 - Exit: HTTP and Gopher pages load on the guest; downloads to HFS work.
+
+Status: done (not yet committed).
+- `src/osdep/macos/ot.c` (Toolbox side, plain-C API in `macintern.h`): TCP endpoints and
+  DNS on Open Transport. Linked against MPW's `OpenTransport`, `OpenTransportApp` and
+  `OpenTptInet` with `-Wl,-gc-sections` (as Retro68's LaunchAPPL does): their XTI and C++
+  parts need MPW's runtime (`t_errno`, `__SLM11*`) and are dropped as unused.
+  - Endpoints: non-blocking and asynchronous. A synchronous `OTConnect` waits for the
+    answer even on a non-blocking endpoint and freezes the Mac (found with a blocked
+    address: guest stack read from the host showed `mac_sock_connect` after
+    `OTCONNECT`); now it returns at once, T_CONNECT reaches the notifier and
+    `OTRcvConnect` completes it. State comes from `OTLook`; an orderly release is
+    taken only after all data is read. OT errors map to errno by name (Open
+    Transport's BSD error numbers differ from newlib's).
+  - Notifiers only set flags and `WakeUpProcess`; `select()` sleeps at most 30 ticks while
+    sockets or lookups exist, and not at all if a notifier fired since the last check.
+  - DNS: `OTInetStringToAddress` on an asynchronous internet services provider;
+    `network/dns.c` (Mac branch) gets a pipe whose answer is written in its own async
+    format, so `async_dns_reader()` is unchanged. `gethostbyname()` is a synchronous
+    lookup. IPv4 only.
+  - Open Transport is opened on first use and closed by `atexit` and in `_exit()`.
+- `net.c`: BSD sockets on `ot.c`; sockets are `vfd.c` descriptors (`MAC_FD_SOCKET`), so
+  `read`, `write`, `close`, `fstat` and `select` work. `getsockopt(SO_ERROR)`,
+  `getsockname`, `getpeername`, `shutdown`; `bind`/`listen`/`accept` give EOPNOTSUPP
+  (active FTP only); `setsockopt` is accepted and ignored.
+- Bug fixed: BearSSL was built with `POSITION_INDEPENDENT_CODE` on the Mac too. 68k PIC
+  calls are `bsr.l`, which break between Retro68 code segments: HTTPS crashed with "CHK
+  error" in `br_hmac_drbg_generate` calling `memcpy` (gdb stub breakpoint on the CHK
+  vector; the faulting return was inside BearSSL's code). Now PIC only off the Mac; the
+  Mac binary has no `bsr.l` left.
+- Checked on Basilisk68k (IIci, `ether slirp`; guest TCP/IP default settings, slirp gives
+  10.0.2.x, host at 10.0.2.2): HTTP pages, links, form GET, Gopher menus, submenu and text
+  file, 1 MB download saved to `/untitled/big.bin` byte-identical (copied off with
+  hfsutils), Gopher text saved; DNS of `raw.githubusercontent.com` (test app); a blocked
+  address shows "Making connection" while the Mac stays usable; HTTPS now fails cleanly
+  with "SSL error" (no entropy source on the Mac yet: M6).
+- Test notes: slirp makes guest connections appear from 127.0.0.1 on the host. This
+  sandbox blocks most outside addresses and resolves few names, so test against local
+  servers (`python3 -m http.server`, a small Gopher server, a TLS server). Downloads
+  default to ELinks' folder, which is Startup Items on the test disk: save elsewhere, or
+  the Finder opens them at the next boot. The gdb stub (`gdb-port`) with
+  `gdb-multiarch` and a breakpoint on an exception vector finds Mac crashes;
+  `/proc/<pid>/mem` of the emulator gives guest memory at `MEMBaseDiff`.
+- Linux: profile at `-O0`/`-O2` and ASan/UBSan warning-free, 5/5 tests; an ASan/UBSan
+  session over HTTP, Gopher and HTTPS (local servers) exits 0 with no reports.
 
 ### M6 — TLS on Mac
 - BearSSL on the OT shim, Mac entropy, CA store in resources/prefs.

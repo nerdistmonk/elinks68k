@@ -19,6 +19,8 @@
 void
 _exit(int status)
 {
+	/* Open Transport must be closed before the application quits. */
+	mac_net_done();
 	ExitToShell();
 	for (;;)
 		;

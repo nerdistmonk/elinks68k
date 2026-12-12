@@ -262,6 +262,7 @@ do_real_lookup(char *name, struct sockaddr_storage **addrs, int *addrno,
 /* Asynchronous DNS lookup management: */
 
 #ifndef NO_ASYNC_LOOKUP
+#ifndef CONFIG_OS_MACOS
 static enum dns_result
 write_dns_data(int h, void *data, size_t datalen)
 {
@@ -310,6 +311,7 @@ async_dns_writer(void *data, int h)
 	/* We're in thread, thus we must do plain free(). */
 	free(addrs);
 }
+#endif /* CONFIG_OS_MACOS */
 
 static enum dns_result
 read_dns_data(int h, void *data, size_t datalen)
@@ -380,8 +382,14 @@ init_async_dns_lookup(struct dnsquery *dnsquery, int force_async)
 		return 0;
 	}
 
+#ifdef CONFIG_OS_MACOS
+	/* Open Transport looks the name up asynchronously and writes the
+	 * answer into this pipe (osdep/macos/net.c). */
+	dnsquery->h = mac_start_dns_lookup(dnsquery->name);
+#else
 	dnsquery->h = start_thread(async_dns_writer, dnsquery->name,
 				   strlen(dnsquery->name) + 1);
+#endif
 	if (dnsquery->h == -1)
 		return 0;
 

@@ -1,1 +1,1 @@
-target_sources(elinks PRIVATE app.c console.c files.c macos.c net.c sys.c vfd.c)
+target_sources(elinks PRIVATE app.c console.c files.c macos.c net.c ot.c sys.c vfd.c)

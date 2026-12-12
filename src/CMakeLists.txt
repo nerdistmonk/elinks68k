@@ -12,6 +12,11 @@ if(CONFIG_OS_MACOS)
 		COMMAND Python3::Interpreter
 			${CMAKE_CURRENT_SOURCE_DIR}/osdep/macos/set-bundle-bit.py
 			elinks.bin)
+	# Open Transport, from Apple's MPW libraries. Their objects keep one
+	# section per function; -gc-sections drops the XTI and C++ parts,
+	# which need MPW's runtime.
+	target_link_libraries(elinks PRIVATE OpenTransport OpenTransportApp OpenTptInet)
+	target_link_options(elinks PRIVATE -Wl,-gc-sections)
 else()
 	add_executable(elinks vernum.c)
 endif()

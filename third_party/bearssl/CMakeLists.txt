@@ -9,5 +9,10 @@ target_include_directories(bearssl
 	PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 set_target_properties(bearssl PROPERTIES
 	C_STANDARD 99
-	C_EXTENSIONS ON
-	POSITION_INDEPENDENT_CODE ON)
+	C_EXTENSIONS ON)
+# Position-independent for Linux PIE executables. Not on 68k Mac OS: there
+# PIC calls are PC-relative (bsr.l), which break between code segments,
+# since Retro68 loads each segment on its own.
+if(NOT CONFIG_OS_MACOS)
+	set_target_properties(bearssl PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()

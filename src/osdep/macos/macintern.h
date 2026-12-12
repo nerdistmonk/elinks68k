@@ -52,6 +52,7 @@ enum mac_fd_kind {
 	MAC_FD_PIPE_READ,
 	MAC_FD_PIPE_WRITE,
 	MAC_FD_FILE,
+	MAC_FD_SOCKET,
 };
 
 /* Returns a new descriptor of @kind, or -1 with errno set. */
@@ -59,8 +60,43 @@ int mac_fd_alloc(enum mac_fd_kind kind);
 /* For MAC_FD_FILE descriptors: the File Manager reference number and the
  * open() flags (access mode, O_APPEND). */
 void mac_fd_set_file(int fd, short refnum, int flags);
+/* For MAC_FD_SOCKET descriptors: the ot.c socket. */
+void mac_fd_set_socket(int fd, void *sock);
+/* The ot.c socket of @fd, or NULL with errno set (EBADF, ENOTSOCK). */
+void *mac_fd_socket(int fd);
 /* Bytes typed in the window, read from the console descriptor. */
 void mac_console_input(const char *data, int len);
+
+/* ot.c: Open Transport. Errors are errno values; reads and writes return
+ * the byte count or a negated errno value. Addresses and ports are in
+ * network order (which is the 68k's). */
+void mac_net_done(void);
+/* Whether any socket or lookup exists, and whether one has had an event
+ * since the flag was last cleared (@clear clears it). */
+int mac_net_busy(void);
+int mac_net_activity(int clear);
+/* A new TCP endpoint, or NULL with the error in *err. */
+void *mac_sock_open(int *err);
+void mac_sock_close(void *sock);
+/* 0, EINPROGRESS or an error. */
+int mac_sock_connect(void *sock, unsigned long ip, unsigned short port);
+/* The connection's error for SO_ERROR: 0, EINPROGRESS or an error. */
+int mac_sock_error(void *sock);
+long mac_sock_read(void *sock, void *buf, size_t len);
+long mac_sock_write(void *sock, const void *buf, size_t len);
+int mac_sock_readable(void *sock);
+int mac_sock_writable(void *sock);
+/* @how as shutdown(): 0 read, 1 write, 2 both. */
+int mac_sock_shutdown(void *sock, int how);
+int mac_sock_peer(void *sock, unsigned long *ip, unsigned short *port);
+int mac_sock_local(void *sock, unsigned long *ip, unsigned short *port);
+/* Asynchronous lookup: @fn is called from mac_dns_poll() with the IPv4
+ * addresses found (@n is 0 if none). Returns 0 or an error. */
+typedef void mac_dns_done_fn(void *ctx, const unsigned long *addrs, int n);
+int mac_dns_start(const char *name, mac_dns_done_fn *fn, void *ctx);
+void mac_dns_poll(void);
+/* Blocking lookup: the number of addresses stored, or -1. */
+int mac_dns_lookup(const char *name, unsigned long *addrs, int max);
 
 /* files.c */
 /* Converts a POSIX path to a full HFS path in a Pascal string. Returns 0,

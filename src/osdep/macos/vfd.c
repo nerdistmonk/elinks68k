@@ -29,6 +29,7 @@ struct mac_pipe {
 
 struct mac_fd {
 	enum mac_fd_kind kind;
+	void *sock;		/* MAC_FD_SOCKET: the ot.c socket */
 	short refnum;		/* MAC_FD_FILE */
 	unsigned int append:1;	/* MAC_FD_FILE */
 	struct mac_pipe *pipe;	/* MAC_FD_PIPE_* */
@@ -77,6 +78,26 @@ mac_fd_set_file(int fd, short refnum, int flags)
 	fds[fd].refnum = refnum;
 	fds[fd].flags = flags & (O_ACCMODE | O_APPEND);
 	fds[fd].append = !!(flags & O_APPEND);
+}
+
+void
+mac_fd_set_socket(int fd, void *sock)
+{
+	fds[fd].sock = sock;
+	fds[fd].flags = O_RDWR;
+}
+
+void *
+mac_fd_socket(int fd)
+{
+	struct mac_fd *f = get_fd(fd);
+
+	if (!f) return NULL;
+	if (f->kind != MAC_FD_SOCKET) {
+		errno = ENOTSOCK;
+		return NULL;
+	}
+	return f->sock;
 }
 
 /* Pipes */
@@ -185,6 +206,14 @@ _read_r(struct _reent *reent, int fd, void *buf, size_t count)
 		}
 		return pipe_get(f->pipe, buf, count);
 
+	case MAC_FD_SOCKET:
+		n = mac_sock_read(f->sock, buf, count);
+		if (n < 0) {
+			reent->_errno = -n;
+			return -1;
+		}
+		return n;
+
 	case MAC_FD_FILE:
 		n = count;
 		err = FSRead(f->refnum, &n, buf);
@@ -227,6 +256,14 @@ _write_r(struct _reent *reent, int fd, const void *buf, size_t count)
 			return -1;
 		}
 		return count;
+
+	case MAC_FD_SOCKET:
+		n = mac_sock_write(f->sock, buf, count);
+		if (n < 0) {
+			reent->_errno = -n;
+			return -1;
+		}
+		return n;
 
 	case MAC_FD_FILE:
 		if (f->append) {
@@ -273,6 +310,10 @@ _close_r(struct _reent *reent, int fd)
 			free(f->pipe->buf);
 			free(f->pipe);
 		}
+		break;
+
+	case MAC_FD_SOCKET:
+		mac_sock_close(f->sock);
 		break;
 
 	case MAC_FD_FILE:
@@ -356,6 +397,10 @@ _fstat_r(struct _reent *reent, int fd, struct stat *st)
 	case MAC_FD_PIPE_READ:
 	case MAC_FD_PIPE_WRITE:
 		st->st_mode = S_IFIFO | 0600;
+		return 0;
+
+	case MAC_FD_SOCKET:
+		st->st_mode = S_IFSOCK | 0600;
 		return 0;
 
 	case MAC_FD_FILE:
@@ -444,6 +489,7 @@ fd_readable(int fd)
 	switch (f->kind) {
 	case MAC_FD_CONSOLE_IN: return console_in.len > 0;
 	case MAC_FD_PIPE_READ: return f->pipe->len > 0 || !f->pipe->writers;
+	case MAC_FD_SOCKET: return mac_sock_readable(f->sock);
 	case MAC_FD_FILE: return 1;
 	default: return 0;
 	}
@@ -457,6 +503,8 @@ fd_writable(int fd)
 	case MAC_FD_PIPE_WRITE:
 	case MAC_FD_FILE:
 		return 1;
+	case MAC_FD_SOCKET:
+		return mac_sock_writable(fds[fd].sock);
 	default:
 		return 0;
 	}
@@ -497,6 +545,9 @@ select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeo
 
 		FD_ZERO(&r);
 		FD_ZERO(&w);
+		/* Finished lookups write their answers into pipes. */
+		mac_dns_poll();
+		mac_net_activity(1);
 		for (fd = 0; fd < nfds; fd++) {
 			if (rfds && FD_ISSET(fd, rfds) && fd_readable(fd)) {
 				FD_SET(fd, &r);
@@ -522,6 +573,11 @@ select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeo
 		} else {
 			sleep = 0x7FFFFFFF;
 		}
+		/* Notifiers wake the process, but an event that came after the
+		 * check above and before WaitNextEvent could be missed: look
+		 * again soon while the network is in use. */
+		if (mac_net_busy() && sleep > 30) sleep = 30;
+		if (mac_net_activity(0)) sleep = 0;
 
 		wake = mac_app_events(sleep);
 
