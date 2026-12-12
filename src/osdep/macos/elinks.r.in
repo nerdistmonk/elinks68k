@@ -45,8 +45,8 @@ resource 'SIZE' (-1) {
 	reserved,
 	reserved,
 	reserved,
-	16 * 1024 * 1024,	/* preferred */
-	8 * 1024 * 1024		/* minimum */
+	@ELINKS_MAC_PREFERRED_MB@ * 1024 * 1024,	/* preferred */
+	@ELINKS_MAC_MINIMUM_MB@ * 1024 * 1024		/* minimum */
 };
 
 /* The numeric part is BCD with one digit for the minor version, which

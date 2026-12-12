@@ -1,5 +1,13 @@
 if(CONFIG_OS_MACOS)
 	# Retro68: builds elinks.bin (MacBinary), elinks.dsk and elinks.APPL.
+	# Memory partition (SIZE resource): scripted pages need much more.
+	if(CONFIG_QUICKJS)
+		set(ELINKS_MAC_PREFERRED_MB 32)
+		set(ELINKS_MAC_MINIMUM_MB 16)
+	else()
+		set(ELINKS_MAC_PREFERRED_MB 16)
+		set(ELINKS_MAC_MINIMUM_MB 8)
+	endif()
 	configure_file(osdep/macos/elinks.r.in
 		${CMAKE_CURRENT_BINARY_DIR}/elinks.r @ONLY)
 	add_application(elinks vernum.c

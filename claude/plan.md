@@ -651,3 +651,17 @@ Status: in progress (works on Linux and the Mac; not committed).
   hand-ported to CMake (map new `meson.build` sources and options to the CMake files).
 - Retro68 libc gaps (e.g. `select`, `poll`, `sockets`, `mmap`, `getpwuid`, `locale`):
   inventory in M3.
+- **JS wrapper leak** (M8): element/text wrappers keep a reference for good, so a
+  scripted page's DOM is never freed; two large scripted pages in a row run out of
+  memory. The JS build now asks for 32 MB / 16 MB minimum, which hides it for now. Fix
+  outline in the M8 notes (release the references when the interpreter is freed; clean
+  up `map_privates` and DOM event listeners in the finalizers).
+- **Real sites with JS**: only local test pages tested here (no network in the sandbox).
+  Big script-built sites (e.g. YouTube) are out of reach; collect crashes/hangs from
+  real use. Timings on real pages not measured.
+- **JS defaults**: `ecmascript.max_exec_time` 5 s is short for a IIci; QuickJS GC
+  threshold 32 MB / limit 128 MB exceed the heap. Left as upstream.
+- ELinks can hang after an out-of-memory error instead of recovering.
+- Font choice (Monaco 9 now).
+- Basilisk68k `CLKNOMEM` clock bug: recorded in basilisk68k `claude/bugs.md`, not fixed.
+- Release: consider tagging once M8 is settled.

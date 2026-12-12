@@ -10,9 +10,9 @@ Transport. The work and its status are recorded in `claude/plan.md`.
   there is no check at startup, so it will not run on a machine without one).
 - System 7 with **Open Transport** and TCP/IP configured. Tested on System 7.6.1 with
   Open Transport 1.1.2; other versions are untested.
-- Memory: the application asks for 16 MB and needs at least 8 MB (Finder's Get Info
-  can change this). Large pages need the memory: a 165 KB HTML page takes about 4 MB
-  once formatted.
+- Memory: the application asks for 16 MB and needs at least 8 MB; the JavaScript build
+  asks for 32 MB and needs at least 16 MB (Finder's Get Info can change this). Large
+  pages need the memory: a 165 KB HTML page takes about 4 MB once formatted.
 
 Timings measured on Basilisk68k, whose speed limit matches the real machines: a 165 KB
 page loads in 57 s on a IIci (25 MHz 68030) and 14 s on a Quadra 650 (33 MHz 68040).
@@ -21,34 +21,35 @@ on a IIci and 10 s on a Quadra 650.
 
 ## Install
 
-The [`release`](release) folder has the current build (version 0.1, tag `v0.1-m7`,
-commit `d3c2730c`) in two forms, holding the same application:
+The [`release`](release) folder has the current build (version 0.1, built after the
+`v0.1-m7` tag with the M8 memory fixes; it opens `http://frogfind.com/` at start) in two
+forms, holding the same application:
 
 - [`release/elinks.dsk`](release/elinks.dsk): a 1.6 MB HFS disk image holding the
   application `elinks`. Mount it in an emulator and copy the application to your disk.
 - [`release/elinks.bin`](release/elinks.bin): the application in MacBinary, for
   transfer by network or other tools; decode it with StuffIt Expander or similar.
 
-A second build with JavaScript (QuickJS-ng with NetSurf libdom/libcss; commit
-`f66ba165`) is there too, named so that both can be kept side by side; its volume and
-application are called `elinks-js`:
+A second build with JavaScript (QuickJS-ng with NetSurf libdom/libcss) is
+there too, named so that both can be kept side by side; its volume and application are
+called `elinks-js`:
 
 - [`release/elinks-js.dsk`](release/elinks-js.dsk): a 3.2 MB HFS disk image.
 - [`release/elinks-js.bin`](release/elinks-js.bin): the application in MacBinary.
 
 Scripts are off until turned on in Options (ECMAScript > Enable). Scripts are slow on
 these machines, and the memory of pages whose scripts ran is not given back yet, so two
-large scripted pages in a row may not fit. This build opens `http://frogfind.com/` at
-start. Both builds share `System Folder:Preferences:ELinks`. The JavaScript build has
-not been tested as much as the plain one.
+large scripted pages in a row may not fit. Both builds share
+`System Folder:Preferences:ELinks`. The JavaScript build has not been tested as much as
+the plain one.
 
 SHA-256:
 
 ```
-9bd0ef08aae57fb3274caca4c4ebd1951f87d8abd1c6df687820c65fd70c7060  elinks.bin
-3f515512bf239b926eac2b00cb45ff183f36a91386b8ef13ff44eb08dc865648  elinks.dsk
-30a92ef2670ad28e7dd7dc75896383d1bd84cd6d771006ed9679c9deda51febf  elinks-js.bin
-3e93b5ab6c7a62c2c0b369b24f505c1cf1b3630afcca56e4440cc49257a3a835  elinks-js.dsk
+dac2d485fa35a6b2b8d86c34752445458c4621f7e828efb3b61007c2203c374d  elinks.bin
+d8862ba1069cba08b20da583ff24708552b89fafdf6df96eef3ab2f61b149b3a  elinks.dsk
+0152ed4b1717893b202cc74c72047c904d354e3ae2d5ed883f97bf6dd7688f84  elinks-js.bin
+aadbd2af4ae10b7db2d636a863df0c1aa0f8bf483f510b67ee31070927d31f35  elinks-js.dsk
 ```
 
 On first start ELinks creates `System Folder:Preferences:ELinks`, which holds its
