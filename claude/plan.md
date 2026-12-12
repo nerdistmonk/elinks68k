@@ -19,6 +19,10 @@
 ## Prerequisites
 
 - Retro68 built for m68k **with Universal Interfaces 3.4** (from MPW 3.5 GM; user must supply, not redistributable).
+  - Prebuilt (fastest): `retro68-m68k-64893d42a-linux-x86_64.tar.7z` in the user's
+    `nerdistmonk/GCC-Lite` repo (see its `retro68.md`). Unpack, then
+    `toolchain/universal-setup/install-universal.sh <devkit HFS image>`; set `RETRO68` to
+    the unpacked `toolchain`. It has no Apple files and builds nothing until that is run.
   - Built here (Dec 2026, upstream 64893d42a): `git clone --depth 1` + `git submodule update
     --init --depth 1`; Universal Interfaces copied from the decoded MPW image into
     `InterfacesAndLibraries/` with the copy loop of `install-universal-interfaces.sh`
@@ -26,6 +30,15 @@
     libboost-{dev,wave-dev,filesystem-dev,thread-dev,regex-dev,program-options-dev,test-dev}`;
     then `../Retro68/build-toolchain.bash --no-ppc --universal --clean-after-build --ninja`
     (about 2 h on 2 cores). Toolchain in `Retro68-build/toolchain`.
+  - The Mac sources do not compile against Multiversal (`Folders.h`,
+    `gestaltAppleEventsPresent`); the Universal Interfaces must be in place before building.
+    `--skip-thirdparty` only skips GCC when `binutils-build` and `gcc-build` still exist;
+    after `--clean-after-build` it silently rebuilds everything.
+  - Dec 12 2026 upload `devkit.bz2`: a 1.5 GB plain HFS disk ("Devkit", no NDIF decoding)
+    with `:MPW-GM:MPW-GM:Interfaces&Libraries:` (Universal Interfaces 3.4). Copy it with the
+    loop of `install-universal-interfaces.sh` after `hmount`, skipping `ConvertDiskImage`.
+  - Adding `--disable-libstdcxx-pch` to `target_configargs` in a local copy of
+    `build-toolchain.bash` avoids the precompiled headers below (build dir peaked at 3.3 GB).
   - Disk: libstdc++ builds about 530 MB of precompiled headers per multilib (five of
     them) that are never installed. With little free disk, set `pch_build =` in each
     `gcc-build/m68k-apple-macos/**/libstdc++-v3/include/Makefile` once configured and
@@ -40,6 +53,9 @@
   Always quit via **Special > Shut Down** in the guest; never kill the emulator.
   - Supplied: `IICI.rom` (512 KB) and `Q650.rom` (1 MB, Quadra 650) ROMs, and a 1.5 GB
     bootable Mac OS 7.6.1 disk (`system7c`) with Open Transport, TCP/IP and CFM-68K installed.
+  - Dec 12 2026 upload `SYSTEM7.bz2`: a 512 MB disk (volume "untitled", same software).
+    Its Special menu is shorter: run the scripts with `SHUTY=391`.
+- Native tests need `-DELINKS_TEST=ON` (off in the presets); `ctest --test-dir build-macos-min`.
 - BearSSL source (MIT) vendored in `third_party/bearssl/` (upstream master 7bea48e,
   2026-04-06, via the `status-im/BearSSL` mirror; bearssl.org does not resolve here).
 - Linux build of the default options needs NetSurf libcss/libdom (+ libwapcaplet,

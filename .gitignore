@@ -1,4 +1,5 @@
 config.h
+!third_party/bearssl/src/config.h
 .vimrc
 elinks
 *.swp
