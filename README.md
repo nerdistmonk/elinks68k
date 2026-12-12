@@ -4,6 +4,8 @@ ELinks68k runs ELinks as an ordinary application on classic Mac OS: the text-mod
 browser in a window of its own, with HTTP, HTTPS (BearSSL), Gopher and Gemini over Open
 Transport. The work and its status are recorded in `claude/plan.md`.
 
+![Screenshot of my app](screenshot.png)
+
 ## Requirements
 
 - A 68030 or 68040 Mac **with an FPU** (the application is built with `-m68030 -m68881`;
