@@ -60,9 +60,10 @@ submit the newer version.
 	 $ cmake --build --preset macos-68k
 
   This makes build-macos-68k/src/elinks.bin (MacBinary), elinks.dsk (a disk
-  image holding the application) and elinks.APPL.  The Mac build uses the
-  bundled zlib (third_party/zlib) and BearSSL; it cannot build the
-  documentation or the test programs.
+  image holding the application) and elinks.APPL.  Only elinks.bin has the
+  Finder's bundle flag set, so only it shows the ELinks icon; the build needs
+  Python 3 for that.  The Mac build uses the bundled zlib (third_party/zlib)
+  and BearSSL; it cannot build the documentation or the test programs.
 
   Usually, even after strip, the ELinks binary can measure a lot, but you can
 radically reduce the resulting binary size by throwing out stuff you don't like.

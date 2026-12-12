@@ -5,7 +5,8 @@
 #
 # usage: run-mac.sh <out dir> [app.bin (MacBinary)]
 # env:   WAIT (seconds before the screenshot, default 60), SHOTS (extra
-#        screenshot delays, e.g. "10 20")
+#        screenshot delays, e.g. "10 20"), DEST (HFS path of the app, default
+#        ":System Folder:Startup Items:ELinks")
 set -u
 OUT=$1; APP=${2:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -16,7 +17,7 @@ cp --sparse=always /home/macemutest/bii-hdd/system7-fresh.img $IMG && chown mace
 if [ -n "$APP" ]; then
 	hmount $IMG >/dev/null || exit 1
 	hmkdir ":System Folder:Startup Items" 2>/dev/null
-	hcopy -m "$APP" ":System Folder:Startup Items:ELinks" || { humount >/dev/null; exit 1; }
+	hcopy -m "$APP" "${DEST:-:System Folder:Startup Items:ELinks}" || { humount >/dev/null; exit 1; }
 	humount >/dev/null
 fi
 cat > /tmp/elinks-mac.prefs <<P

@@ -5,6 +5,28 @@
 #include "Menus.r"
 #include "MacTypes.r"
 #include "Dialogs.r"
+#include "Finder.r"
+
+/* The Finder reads these only when the file's hasBundle flag is set, which
+ * src/osdep/macos/set-bundle-bit.py does to elinks.bin. The icons are in
+ * icons.r. */
+resource 'BNDL' (128) {
+	'ELNK', 0,
+	{
+		'ICN#', { 0, 128 };
+		'FREF', { 0, 128 }
+	}
+};
+
+resource 'FREF' (128) {
+	'APPL', 0, ""
+};
+
+type 'ELNK' as 'STR ';
+
+resource 'ELNK' (0, "Owner resource") {
+	"ELinks @PROJECT_VERSION@"
+};
 
 resource 'SIZE' (-1) {
 	reserved,

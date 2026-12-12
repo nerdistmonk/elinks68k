@@ -4,7 +4,14 @@ if(CONFIG_OS_MACOS)
 		${CMAKE_CURRENT_BINARY_DIR}/elinks.r @ONLY)
 	add_application(elinks vernum.c
 		${CMAKE_CURRENT_BINARY_DIR}/elinks.r
+		osdep/macos/icons.r
 		TYPE APPL CREATOR ELNK)
+	# Only elinks.bin gets the flag (and so the icons).
+	find_package(Python3 REQUIRED COMPONENTS Interpreter)
+	add_custom_command(OUTPUT elinks.bin APPEND
+		COMMAND Python3::Interpreter
+			${CMAKE_CURRENT_SOURCE_DIR}/osdep/macos/set-bundle-bit.py
+			elinks.bin)
 else()
 	add_executable(elinks vernum.c)
 endif()
