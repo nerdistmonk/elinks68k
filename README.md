@@ -1,7 +1,6 @@
 # ELinks for 68k Mac OS
 
-ELinks68k runs ELinks as an ordinary application on classic Mac OS: the text-mode
-browser in a window of its own, with HTTP, HTTPS (BearSSL), Gopher and Gemini over Open
+ELinks68k supports HTTP, HTTPS (BearSSL), Gopher and Gemini over Open
 Transport. The work and its status are recorded in `claude/plan.md`.
 
 ![Screenshot of my app](screenshot.png)
