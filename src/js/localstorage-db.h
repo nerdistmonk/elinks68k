@@ -1,7 +1,6 @@
 #ifndef EL__JS_LOCALSTORAGE_DB_H
 #define EL__JS_LOCALSTORAGE_DB_H
 
-#include <sqlite3.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

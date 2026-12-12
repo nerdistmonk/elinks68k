@@ -18,6 +18,11 @@ struct heartbeat {
 
         int ref_count;
         struct ecmascript_interpreter *interpreter;
+#ifdef CONFIG_OS_MACOS
+        /* When the heartbeat was made (mac_ticks()): Mac OS has no
+         * SIGVTALRM, so the interrupt handler compares the time instead. */
+        unsigned long start_ticks;
+#endif
 };
 
 struct heartbeat *add_heartbeat(struct ecmascript_interpreter *interpreter);

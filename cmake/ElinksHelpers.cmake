@@ -186,6 +186,14 @@ function(elinks_test_program name)
 		list(APPEND incs ${bin_dir} ${src_dir})
 	endforeach()
 	target_include_directories(${name} PRIVATE ${incs})
+	# Headers of the dependencies (vendored ones are not in a system
+	# include directory); the programs do not link them.
+	foreach(dep IN LISTS ELINKS_DEPS)
+		if(TARGET ${dep})
+			target_include_directories(${name} PRIVATE
+				$<TARGET_PROPERTY:${dep},INTERFACE_INCLUDE_DIRECTORIES>)
+		endif()
+	endforeach()
 	target_link_libraries(${name} PRIVATE ${A_LIBS})
 endfunction()
 

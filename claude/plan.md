@@ -521,6 +521,68 @@ Status: in progress.
   for Retro68; JS without libcurl fetch.
 - Exit: simple DOM-scripted pages work within IIci memory.
 
+Status: in progress (works on Linux and the Mac; not committed).
+- Vendored (see each `ELINKS-VENDOR.txt`): `third_party/netsurf` (libparserutils 0.2.5,
+  libwapcaplet 0.4.3, libhubbub 0.3.8, libcss 0.9.2, libdom 0.4.2: the versions upstream
+  ELinks' Docker builds use; from the netsurf-browser GitHub mirrors, as
+  download.netsurf-browser.org does not resolve here) and `third_party/quickjs-ng`
+  (v0.18.0, library only).
+  - NetSurf's generated sources (parserutils aliases, hubbub entities and gperf element
+    table, libcss's 119 property parsers) were made once with NetSurf's buildsystem 1.10
+    and are vendored, so builds need no perl, gperf, python or host-compiled tool.
+    `third_party/netsurf/CMakeLists.txt` has the exact source lists of that build
+    (libdom without its unused expat binding).
+  - QuickJS-ng local patch (`elinks68k.patch`): `PRIu32`-style format macros (Retro68's
+    `uint32_t` is `unsigned long`; 37 -Wformat warnings) and `(void)` for three
+    assert-only variables. Always built with NDEBUG (as upstream's release builds; no
+    dump code). On the Mac `__DJGPP` selects QuickJS-ng's no-threads configuration
+    (no pthreads, `gettimeofday`, no Atomics), which is what Mac OS lacks.
+  - Linking: on the Mac always the vendored copies; on Linux pkg-config first, else
+    vendored (Ubuntu packages neither). Test programs get the dependencies' include
+    directories.
+- ELinks fixes found on the way: LED calls in `viewer/action.c` and an unused
+  `interpreter` in `js/quickjs/localstorage.c` without `CONFIG_LEDS`; curl-only
+  `write_data` in `js/quickjs/xhr.c` without `CONFIG_LIBCURL`.
+- ASan: QuickJS read past the built-in `fetch.js` module (`JS_Eval` needs
+  `buf[len] == '\0'`; `xxd -i` arrays have no terminator). `fetch.h` is now generated
+  by CMake in the build directory with a terminating zero (no xxd needed).
+- Checked: `macos` profile + `-DELINKS_QUICKJS=ON` on Linux, plain and ASan/UBSan: 0
+  warnings, 5/5 tests; a page using `document.write`, `getElementById`/`textContent` and
+  `createElement`/`appendChild` renders the scripted result, with no sanitizer reports.
+  NetSurf libraries and QuickJS-ng cross-build for the Mac with 0 warnings.
+- `localStorage` without sqlite (user's choice): `js/localstorage-file.c`, the same
+  interface as `localstorage-db.c` over a plain file (`Preferences:ELinks:elinks_ls.db`,
+  records `<key len> <value len>\n<key><value>\n`, rewritten via a temporary file and
+  rename). Used on the Mac; Linux keeps sqlite. Unit test `js/test` (ctest, also ASan).
+- Mac-only changes:
+  - QuickJS-ng with `DIRECT_DISPATCH=0`: the computed-goto table in `JS_CallInternal`
+    holds code addresses with offsets, which Retro68's multi-segment linker rejects
+    (Elf2Mac "Invalid ref ... dispatch_table"). Local patch: `DIRECT_DISPATCH` may be
+    predefined.
+  - libparserutils with `WITHOUT_ICONV_FILTER` (no iconv). Its own codecs lack
+    Macintosh, so `document/libdom/doc.c` converts non-UTF-8 pages to UTF-8 with ELinks'
+    tables before libdom parses them.
+  - `js/quickjs/input.c` (ELinks' copy of `cutils.h`) with `__DJGPP`, as QuickJS-ng.
+  - Script time limit: no SIGVTALRM, so the QuickJS interrupt handler compares
+    `TickCount()` (`mac_ticks()`) with the heartbeat's start. Wall-clock time did not
+    work: the result was off by days on the guest (not understood; ticks are
+    monotonic and fine).
+- ELinks fixes found on the way (all platforms):
+  - `textContent` setter did not set `interpreter->changed`, so the page was not
+    re-rendered (also on Linux).
+  - The interrupt handler used its `opaque` (the interpreter made last, one per
+    runtime) instead of the running context's interpreter.
+  - `url.c`: `isalnum` of a plain `char` (-Wchar-subscripts on the Mac), cast as in
+    `protocol/uri.c`.
+- Mac results (IIci speed limit off, Basilisk68k): application 2.7 MB (1.1 MB without
+  JS). `document.write`, `getElementById`/`textContent`, `createElement`/`appendChild`
+  work; a 20,000-iteration loop takes 116 ms; `localStorage` keeps a counter across page
+  loads and quitting; Mac Roman text reaches scripts; `while(true){}` is stopped after
+  5 s with ELinks' message and ELinks stays usable. Scripts are off by default
+  (`ecmascript.enable`).
+- Not yet: timing at IIci/Quadra speed, memory use, real pages; a 118-byte QuickJS leak
+  reported by LeakSanitizer at exit after a loop page on Linux (not investigated).
+
 ## Risks / open items
 
 - **Universal Interfaces availability** is a hard dependency for OT. Resolved: the user

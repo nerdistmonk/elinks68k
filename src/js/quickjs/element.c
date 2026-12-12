@@ -2624,6 +2624,12 @@ js_element_set_property_textContent(JSContext *ctx, JSValueConst this_val, JSVal
 	}
 	exc = dom_node_set_text_content(el, content);
 	dom_string_unref(content);
+
+	if (exc == DOM_NO_ERR) {
+		struct ecmascript_interpreter *interpreter = (struct ecmascript_interpreter *)JS_GetContextOpaque(ctx);
+
+		if (interpreter) interpreter->changed = 1;
+	}
 	//dom_node_unref(el);
 
 	return JS_UNDEFINED;

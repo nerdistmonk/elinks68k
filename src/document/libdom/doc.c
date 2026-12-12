@@ -139,6 +139,24 @@ document_parse(struct document *document, struct string *source)
 #endif
 	const char *charset = document->cp >= 0 ? get_cp_mime_name(document->cp) : "";
 
+#ifdef CONFIG_OS_MACOS
+	/* libparserutils has no iconv here and decodes only UTF-8, UTF-16
+	 * and a few 8-bit sets (not Macintosh, the default). Give it UTF-8,
+	 * made with ELinks' own tables; libdom keeps text in UTF-8 anyway. */
+	if (document->cp >= 0 && !is_cp_utf8(document->cp)) {
+		int utf8_cp = get_cp_index("utf-8");
+		struct conv_table *ctable = get_translation_table(document->cp, utf8_cp);
+		int length;
+		char *utf8 = convert_string(ctable, source->source, source->length,
+					    utf8_cp, CSM_NONE, &length, NULL, NULL);
+		void *doc;
+
+		if (!utf8) return NULL;
+		doc = document_parse_text("utf-8", utf8, length);
+		mem_free(utf8);
+		return doc;
+	}
+#endif
 	return document_parse_text(charset, source->source, source->length);
 }
 

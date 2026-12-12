@@ -1,0 +1,24 @@
+QuickJS-ng vendored for ELinks68k.
+
+Upstream:  https://github.com/quickjs-ng/quickjs, tag v0.18.0
+Commit:    d7215b0ad3fc2c562e8317fd9bca058fd4863804 (2026-11-01)
+
+Copied: LICENSE, README.md and the library's sources and headers
+(quickjs.c/h, libregexp, libunicode, dtoa, cutils.h, list.h, the opcode,
+atom and builtin-*.h headers, quickjs-c-atomics.h). Not copied:
+quickjs-libc, qjs/qjsc, tests, docs, examples, gen/, build files.
+
+Local changes (elinks68k.patch, against the files of the tag):
+- Format strings of 32-bit types use <inttypes.h> macros (PRIu32 etc.).
+  Retro68's uint32_t is unsigned long, so "%u"/"%d"/"%x" were wrong there
+  (37 -Wformat warnings on the Mac).
+- Three variables used only in assert() are marked (void), for NDEBUG
+  builds (-Wunused-but-set-variable).
+- DIRECT_DISPATCH may be predefined. The Mac build sets it to 0: the
+  computed-goto table holds code addresses with offsets, which Retro68's
+  multi-segment linker cannot relocate.
+
+Built by quickjs-ng/CMakeLists.txt: the library only, with upstream's
+definitions and -funsigned-char, always with NDEBUG (as upstream's release
+builds), and on the Mac with __DJGPP (QuickJS-ng's configuration without
+threads, clock_gettime or atomics).

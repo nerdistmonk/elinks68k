@@ -1194,6 +1194,7 @@ xhr_overridemimetype(JSContext *ctx, JSValueConst this_val, int argc, JSValueCon
 	return JS_ThrowTypeError(ctx, "unsupported");
 }
 
+#ifdef CONFIG_LIBCURL
 static size_t
 write_data(void *ptr, size_t size, size_t nmemb, void *stream)
 {
@@ -1214,6 +1215,7 @@ write_data(void *ptr, size_t size, size_t nmemb, void *stream)
 
 	return nmemb;
 }
+#endif
 
 static JSValue
 xhr_send(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)

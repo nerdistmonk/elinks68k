@@ -151,7 +151,9 @@ js_localstorage_setitem(JSContext *ctx, JSValueConst this_val, int argc, JSValue
 #endif
 	REF_JS(this_val);
 
+#ifdef CONFIG_LEDS
 	struct ecmascript_interpreter *interpreter = (struct ecmascript_interpreter *)JS_GetContextOpaque(ctx);
+#endif
 
 	if (argc != 2)
 	{

@@ -123,6 +123,12 @@ _getentropy_r(struct _reent *reent, void *buf, size_t len)
 	return -1;
 }
 
+unsigned long
+mac_ticks(void)
+{
+	return TickCount();
+}
+
 unsigned int
 sleep(unsigned int seconds)
 {

@@ -15,6 +15,9 @@ int mac_start_dns_lookup(const char *name);
  * seeding a random generator. *pool is NULL and *pool_size 0 on failure. */
 void os_seed_random(unsigned char **pool, int *pool_size);
 
+/* Ticks (1/60 s) since start-up, a clock that never jumps. */
+unsigned long mac_ticks(void);
+
 #ifdef __cplusplus
 }
 #endif
