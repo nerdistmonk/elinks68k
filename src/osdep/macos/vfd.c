@@ -579,6 +579,7 @@ select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeo
 		if (mac_net_busy() && sleep > 30) sleep = 30;
 		if (mac_net_activity(0)) sleep = 0;
 
+		if (sleep) mac_heap_trim();
 		wake = mac_app_events(sleep);
 
 		if (wake || (timeout && TickCount() >= deadline)) {

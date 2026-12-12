@@ -25,6 +25,11 @@ void mac_app_wake(void);
 void mac_app_terminal_size(int *cols, int *rows, int *cell_w, int *cell_h);
 long mac_app_free_mem(void);
 
+/* heap.c: malloc() is dlmalloc over NewPtr segments. Returns empty
+ * segments to the Memory Manager if anything was freed since the last
+ * call, so the Toolbox can use them. */
+void mac_heap_trim(void);
+
 /* macos.c: called by app.c when the application must quit. */
 void mac_request_quit(void);
 /* macos.c: called by console.c when the window's grid has a new size. */

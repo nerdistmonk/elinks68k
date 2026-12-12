@@ -480,14 +480,30 @@ Status: in progress.
   The replacements exist only with `CONFIG_CODEPOINT`, which we don't build, so the
   20x reserve is now limited to that option. Linux peak (massif) fell from 50.6 MB to
   7.2 MB with byte-identical `-dump` output; on the Mac the page now peaks at 6 MB.
-- **Slow render (open).** At IIci speed (25 MHz) the page took about 22 minutes, almost
-  all after the download finished. About 80% of PC samples are in the Memory Manager
+- **Slow render (fixed).** At IIci speed (25 MHz) the page took about 22 minutes, almost
+  all after the download finished. About 80% of PC samples were in the Memory Manager
   (System patches near 0x71318 and ROM) under `malloc`, with 9+ MB still free. The page
   makes about 62,000 allocations (valgrind on Linux); Retro68's `malloc` is one `NewPtr`
   per block and `NewPtr` walks the heap from the bottom, so cost grows with the number
-  of live blocks. More RAM does not help. Proposal awaiting approval: dlmalloc (public
-  domain) in the Mac build, taking large `NewPtr` chunks and sub-allocating; memory it
-  takes is not returned to the system while ELinks runs.
+  of live blocks. More RAM does not help.
+  - Fix: dlmalloc 2.8.6 (CC0, `third_party/dlmalloc`, unmodified) built by
+    `src/osdep/macos/heap.c`, which replaces Retro68's `malloc`/`_malloc_r` family.
+    Its "mmap" is `NewPtr` (64 KB segments; requests of 256 KB or more get their own
+    block), "munmap" is `DisposePtr`, "mremap" is `SetPtrSize` in place (shrinking
+    always succeeds, so a segment tail is never passed to `DisposePtr`).
+  - `select()` calls `mac_heap_trim()` before sleeping, if anything was freed, so
+    empty segments go back to the Memory Manager for the Toolbox.
+  - Checked: Linux ASan/UBSan stress test of the same glue with a stub Memory Manager
+    (3 million random malloc/realloc/free, with trims; no corruption, no partial
+    `DisposePtr`); Retro68's `malloc.o` is no longer linked; build warning-free.
+  - Result, uncached load of the test page: IIci 57 s, Quadra 650 14 s (was 22 min on
+    the IIci). File > Flush all caches raised free memory from 4.6 to 6.4 MB, so
+    trimming returns memory.
+- **Memory with two copies of the page cached:** 11 MB used of 15.6 MB. ELinks keeps up
+  to 5 formatted documents (`document.cache.format.size`) and 10 MB of raw data
+  (`document.cache.memory.size`); one formatted copy of this page is about 4 MB on the
+  68k (16-byte `struct screen_char` per cell). Decided (user): keep the default cache
+  settings.
 - Seen while testing, not yet looked at: the `g` that opens Go to URL sometimes also
   lands in the URL field.
 - Out-of-memory recovery is poor: after failed allocations, `kill_html_stack_item()`

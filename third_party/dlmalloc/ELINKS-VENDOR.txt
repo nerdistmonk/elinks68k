@@ -1,0 +1,12 @@
+dlmalloc vendored for ELinks68k.
+
+Upstream:  Doug Lea, malloc.c version 2.8.6 (2012-08-29),
+           ftp://gee.cs.oswego.edu/pub/misc/malloc.c
+Fetched:   via WebAssembly/wasi-libc commit dbfccac2e4544bef741d858084ce29fa71ffcaaa
+           (its import of the unmodified file, dlmalloc/src/malloc.c and LICENSE)
+MD5:       a2973f1be9a71842ec1ead2f1c515e7c  malloc.c
+
+Copied unmodified: malloc.c, LICENSE (CC0 1.0; public domain).
+
+Built only for the Mac, as part of src/osdep/macos/heap.c, which sets the
+configuration (NewPtr segments as "mmap") and #includes malloc.c.
