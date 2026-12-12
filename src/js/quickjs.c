@@ -521,6 +521,7 @@ quickjs_eval(struct ecmascript_interpreter *interpreter,
 	if (JS_IsException(r)) {
 		error_reporter(interpreter, ctx);
 	}
+	JS_FreeValue(ctx, r);
 }
 
 void
@@ -550,6 +551,7 @@ quickjs_call_function(struct ecmascript_interpreter *interpreter,
 	if (JS_IsException(r)) {
 		error_reporter(interpreter, ctx);
 	}
+	JS_FreeValue(ctx, r);
 }
 
 void
@@ -581,6 +583,7 @@ quickjs_call_function_timestamp(struct ecmascript_interpreter *interpreter,
 	if (JS_IsException(r)) {
 		error_reporter(interpreter, ctx);
 	}
+	JS_FreeValue(ctx, r);
 }
 
 
@@ -613,6 +616,7 @@ quickjs_eval_stringback(struct ecmascript_interpreter *interpreter,
 	char *string;
 	size_t len;
 	str = JS_ToCStringLen(ctx, &len, r);
+	JS_FreeValue(ctx, r);
 
 	if (!str) {
 		return NULL;
@@ -650,6 +654,7 @@ quickjs_eval_boolback(struct ecmascript_interpreter *interpreter,
 	int32_t ret = -1;
 
 	JS_ToInt32(ctx, &ret, r);
+	JS_FreeValue(ctx, r);
 
 
 	return ret;

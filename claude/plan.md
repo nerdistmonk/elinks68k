@@ -580,8 +580,12 @@ Status: in progress (works on Linux and the Mac; not committed).
   loads and quitting; Mac Roman text reaches scripts; `while(true){}` is stopped after
   5 s with ELinks' message and ELinks stays usable. Scripts are off by default
   (`ecmascript.enable`).
-- Not yet: timing at IIci/Quadra speed, memory use, real pages; a 118-byte QuickJS leak
-  reported by LeakSanitizer at exit after a loop page on Linux (not investigated).
+- Leak (fixed): `js/quickjs.c` never freed the value returned by `JS_Eval`/`JS_Call` in
+  `quickjs_eval`, `quickjs_call_function(_timestamp)` and `quickjs_eval_stringback/
+  boolback`, so every script's final value (e.g. a string built for `textContent`) stayed
+  allocated until exit (LeakSanitizer: 50-118 bytes per page). All five now free it;
+  11 test pages under ASan/LSan: no reports.
+- Not yet: timing at IIci/Quadra speed, memory use, real pages.
 
 ## Risks / open items
 
