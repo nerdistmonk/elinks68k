@@ -11,7 +11,13 @@
  * set - you'll go automatically to this URL. If the value is just "",
  * you'll get either goto dialog or empty page, depending on the value of
  * startup_goto_dialog. */
+#ifdef CONFIG_OS_MACOS
+/* FrogFind: a search engine for old machines, over plain HTTP (each HTTPS
+ * connection takes about 30 s on a IIci). */
+#define WWW_HOME_URL			"http://frogfind.com/"
+#else
 #define WWW_HOME_URL			""
+#endif
 
 #define ELINKS_WEBSITE_URL		"http://elinks.cz/"
 #define ELINKS_AUTHORS_URL		"http://elinks.cz/authors.html"

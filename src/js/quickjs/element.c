@@ -4844,11 +4844,11 @@ getElement(JSContext *ctx, void *node)
 	struct ecmascript_interpreter *interpreter = (struct ecmascript_interpreter *)JS_GetContextOpaque(ctx);
 	el_private->interpreter = interpreter;
 
+	/* The methods and properties are on the class prototype (made in
+	 * js_element_init()). Copying them onto every element, and making
+	 * each element the class prototype, cost about 11 KB per element. */
 	JSValue element_obj = JS_NewObjectClass(ctx, js_element_class_id);
 	REF_JS(element_obj);
-
-	JS_SetPropertyFunctionList(ctx, element_obj, js_element_proto_funcs, countof(js_element_proto_funcs));
-	JS_SetClassProto(ctx, js_element_class_id, element_obj);
 #ifdef ECMASCRIPT_DEBUG
 fprintf(stderr, "Before: %s:%d\n", __FUNCTION__, __LINE__);
 #endif

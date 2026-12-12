@@ -374,6 +374,10 @@ fprintf(stderr, "Before JS_FreeContext: %s:%d\n", __FUNCTION__, __LINE__);
 #endif
 	JS_FreeValue(ctx, interpreter->request_func);
 	JS_FreeContext(ctx);
+	/* The page's objects form cycles (wrappers, prototypes) that keep its
+	 * DOM alive; collect them now rather than at the GC threshold, which
+	 * is larger than a Mac's whole heap. */
+	JS_RunGC(interpreter->rt);
 	interpreter->backend_data = NULL;
 	interp_erase_from_map(map_interp, interpreter);
 }

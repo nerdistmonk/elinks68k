@@ -94,6 +94,25 @@ destroy_vs(struct view_state *vs, int blast_ecmascript)
 	}
 }
 
+/** Free the script interpreter of a page that stays in history; it gets a
+ * new one, and runs its scripts again, if it is shown again.
+ * @relates view_state */
+void
+drop_vs_ecmascript(struct view_state *vs)
+{
+	ELOG
+#ifdef CONFIG_QUICKJS
+	detach_js_view_state(vs);
+#endif
+#if defined(CONFIG_ECMASCRIPT_SMJS) || defined(CONFIG_QUICKJS) || defined(CONFIG_MUJS)
+	if (vs->ecmascript) {
+		ecmascript_put_interpreter(vs->ecmascript);
+		vs->ecmascript = NULL;
+	}
+	vs->ecmascript_fragile = 1;
+#endif
+}
+
 /** @relates view_state */
 void
 copy_vs(struct view_state *dst, struct view_state *src)

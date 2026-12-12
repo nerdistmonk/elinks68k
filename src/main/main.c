@@ -69,6 +69,7 @@ static int ac;
 static char **av;
 static int init_b = 0;
 static int init_o = 0;
+static int low_memory(void);
 
 /* Check if either stdin or stdout are pipes */
 static void
@@ -217,6 +218,7 @@ init(void)
 		parse_options_again();
 	}
 	el_compare_names = get_opt_int("document.browse.sorting_type", NULL) ? compare_alpha : strcmp;
+	if (init_b) mem_low_memory_hook = low_memory;
 
 	if (get_cmd_opt_bool("dump")
 	    || get_cmd_opt_bool("source")) {
@@ -294,6 +296,7 @@ static void
 terminate_all_subsystems(void)
 {
 	ELOG
+	mem_low_memory_hook = NULL;
 	done_interlink();
 	check_bottom_halves();
 	abort_all_downloads();
@@ -351,6 +354,18 @@ shrink_memory(int whole)
 	shrink_dns_cache(whole);
 	shrink_format_cache(whole);
 	garbage_collection(whole);
+}
+
+/* mem_low_memory_hook: drop every unused cached document and cache entry. */
+static int
+low_memory(void)
+{
+	int documents = get_format_cache_size();
+	int entries = get_cache_entry_count();
+
+	shrink_memory(1);
+	return get_format_cache_size() < documents
+	       || get_cache_entry_count() < entries;
 }
 
 #ifdef CONFIG_NO_ROOT_EXEC

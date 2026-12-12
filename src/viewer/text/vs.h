@@ -75,6 +75,7 @@ struct view_state {
 
 void init_vs(struct view_state *, struct uri *uri, int);
 void destroy_vs(struct view_state *, int blast_ecmascript);
+void drop_vs_ecmascript(struct view_state *);
 
 void copy_vs(struct view_state *, struct view_state *);
 void check_vs(struct document_view *);

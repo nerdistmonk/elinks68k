@@ -24,6 +24,11 @@
 extern "C" {
 #endif
 
+/** Called when an allocation fails, before mem_alloc() and friends give
+ * up; it should free memory that can be rebuilt, and return nonzero if it
+ * freed any. Set by main while ELinks is running. */
+extern int (*mem_low_memory_hook)(void);
+
 #ifdef HAVE_MMAP
 void *mem_mmap_alloc(size_t size);
 void mem_mmap_free(void *p, size_t size);

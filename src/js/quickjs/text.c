@@ -1684,11 +1684,21 @@ getText(JSContext *ctx, void *node)
 
 	JS_NewClassID(JS_GetRuntime(ctx), &js_text_class_id);
 	JS_NewClass(JS_GetRuntime(ctx), js_text_class_id, &js_text_class);
+	/* The methods and properties go on one class prototype per context,
+	 * made the first time; copying them onto every text node, and making
+	 * each node the class prototype, cost about 2 KB per node. */
+	JSValue text_proto = JS_GetClassProto(ctx, js_text_class_id);
+
+	if (!JS_IsObject(text_proto)) {
+		JS_FreeValue(ctx, text_proto);
+		text_proto = JS_NewObject(ctx);
+		JS_SetPropertyFunctionList(ctx, text_proto, js_text_proto_funcs, countof(js_text_proto_funcs));
+		JS_SetClassProto(ctx, js_text_class_id, text_proto);
+	} else {
+		JS_FreeValue(ctx, text_proto);
+	}
 	JSValue text_obj = JS_NewObjectClass(ctx, js_text_class_id);
 	REF_JS(text_obj);
-
-	JS_SetPropertyFunctionList(ctx, text_obj, js_text_proto_funcs, countof(js_text_proto_funcs));
-	JS_SetClassProto(ctx, js_text_class_id, text_obj);
 #ifdef ECMASCRIPT_DEBUG
 fprintf(stderr, "Before: %s:%d\n", __FUNCTION__, __LINE__);
 #endif

@@ -585,7 +585,57 @@ Status: in progress (works on Linux and the Mac; not committed).
   boolback`, so every script's final value (e.g. a string built for `textContent`) stayed
   allocated until exit (LeakSanitizer: 50-118 bytes per page). All five now free it;
   11 test pages under ASan/LSan: no reports.
-- Not yet: timing at IIci/Quadra speed, memory use, real pages.
+- Clock (found, Dec 12): `gettimeofday` on the Mac returned seconds off by up to
+  ±20 days, varying with the call depth. `ReadLocation` (XPRAM 0xE4, 12 bytes) fills
+  only its first byte correctly, so `gmt_delta()` used stack garbage. Cause (gdb on the
+  ROM's `_ReadXPRam` loop): basilisk68k's `CLKNOMEM` emul op returns with `d0 = 0`, but
+  the ROM loop keeps its next XPRAM command in `d0` (the original IIci ROM ClkNoMem at
+  0xB1E4 never touches `d0`). Bytes 2-12 are then read from a wrong register.
+  Inherited from macemu Basilisk II (`r->d[0] = 0;` in `emul_op.cpp`). ELinks' code is
+  correct; the fix belongs in basilisk68k (not done; awaiting the user).
+- Measured with JS (IIci speed, 15.2 MB heap): idle 2.3 MB used (1.0 MB without JS);
+  a 20,000-iteration loop (116 ms with no speed limit) runs past the 5 s
+  `ecmascript.max_exec_time` and is stopped. With libdom/libcss built in, ELinks
+  renders every page through the DOM (`document_parse` + `dump_xhtml`), scripts on or
+  off (Linux massif, 165 KB page: peak 10.6 MB vs 7.2 MB without). On the Mac, a
+  re-render of the 165 KB page triggered by a key ran out of memory (stack:
+  do_action > render_document > dump_xhtml > parse_html); not yet explained.
+- Out of memory with scripts (investigated Dec 12): a 165 KB page whose script looked up
+  its 600 `li` elements filled the Mac heap. Linux massif: QuickJS held 6.7 MB for it.
+  Cause, in ELinks' QuickJS glue: `getElement()` and `getText()` copied the whole
+  method table (`JS_SetPropertyFunctionList`, 79 entries for elements) onto every
+  wrapper object and made each new wrapper the class prototype, about 11 KB per element
+  and 2 KB per text node. Fixed: elements use the prototype `js_element_init()` already
+  installs; text nodes get one prototype per context on first use (`js_text_init()`
+  is never called, and calling it would add a global `Text`). Linux: that page's
+  QuickJS memory 6.7 -> 0.37 MB, peak 17.8 -> 11.5 MB (same as a trivial script); a
+  walk over all 3,423 elements and 3,484 text nodes, QuickJS 13.7 -> 1.1 MB, peak
+  25.5 -> 13.1 MB, 308 -> 61 ms. ASan/LSan, 12 test pages: no reports. Other wrapper
+  types (attr, style, input, collections, ...) still copy per instance; they are
+  made far less often.
+- QuickJS defaults are a 32 MB GC threshold and 128 MB memory limit
+  (`ecmascript.quickjs.*`), above the whole Mac heap; with 1 MB / 4 MB the old build
+  got through the page too. Defaults unchanged.
+- IIci (25 MHz, after the fix, default options): the script page loads in 233 s, its
+  `getElementsByTagName("li").length` takes 80 s, 9.5 MB used afterwards. Loading the
+  walk page next ran out of memory: the previous page's formatted document and DOM stay
+  in ELinks' caches. ELinks only shrinks its caches on a timer and on some events,
+  not when an allocation fails.
+- Low memory: `patience()` now calls `mem_low_memory_hook` (main.c `low_memory()`,
+  `shrink_memory(1)`) before its retries. With scripts on, `do_move()` drops the page
+  being left (detaches its document, frees its interpreter, then `JS_RunGC`); Back
+  renders it again. Walk page alone on the IIci: 108 s, 9.8 MB used.
+- Still out of memory loading the walk page after the script page: upstream leak.
+  `getElement()`/`getText()` return `JS_DupValue()` of a new object, so each wrapper
+  keeps one reference for good (gdb: 3277 element + 2722 text wrappers alive at exit,
+  refcount 3), and the wrappers keep the page's whole DOM. Also `delayed_reload()`
+  never unlocks its document ("better a memleak than a segfault"). Fixing needs the
+  references released when the interpreter is freed, plus `map_privates` entries and
+  DOM event listeners removed in the finalizers (both point at the wrappers).
+- The `macos` profile builds QuickJS; scripts stay off (`ecmascript.enable`). Mac
+  start page: `http://frogfind.com/` (plain HTTP; `WWW_HOME_URL` in setup.h).
+- Quadra 650: script page 48 s.
+- Not yet: the wrapper leak, real pages.
 
 ## Risks / open items
 

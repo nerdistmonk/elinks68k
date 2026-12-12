@@ -34,6 +34,7 @@
 #include "session/session.h"
 #include "session/task.h"
 #include "viewer/text/view.h"
+#include "viewer/text/vs.h"
 
 
 static void loading_callback(struct download *, struct session *);
@@ -491,6 +492,33 @@ do_redirect(struct session *ses, struct download **download_p, struct cache_entr
 	return DO_MOVE_DISPLAY;
 }
 
+#ifdef CONFIG_ECMASCRIPT
+/* With scripts on, a page's DOM and interpreter take megabytes. Free the
+ * page being left before the next one is rendered, so that two large pages
+ * never have to fit in memory together; the window is blank meanwhile and
+ * the page is rendered again if it is shown again. */
+static void
+drop_current_page(struct session *ses)
+{
+	ELOG
+	struct location *loc;
+	struct document_view *doc_view;
+	struct frame *frame;
+
+	if (!get_opt_bool("ecmascript.enable", NULL) || !have_location(ses)
+	    || (ses->task.target.frame && *ses->task.target.frame))
+		return;
+
+	foreach (doc_view, ses->scrn_frames) detach_formatted(doc_view);
+	foreach (doc_view, ses->scrn_iframes) detach_formatted(doc_view);
+
+	loc = cur_loc(ses);
+	drop_vs_ecmascript(&loc->vs);
+	foreach (frame, loc->frames) drop_vs_ecmascript(&frame->vs);
+	foreach (frame, loc->iframes) drop_vs_ecmascript(&frame->vs);
+}
+#endif
+
 static enum do_move
 do_move(struct session *ses, struct download **download_p)
 {
@@ -519,6 +547,12 @@ do_move(struct session *ses, struct download **download_p)
 	}
 
 	kill_timer(&ses->display_timer);
+
+#ifdef CONFIG_ECMASCRIPT
+	if (ses->task.type == TASK_FORWARD || ses->task.type == TASK_HISTORY
+	    || ses->task.type == TASK_RELOAD)
+		drop_current_page(ses);
+#endif
 
 	switch (ses->task.type) {
 		case TASK_NONE:

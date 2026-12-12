@@ -22,6 +22,8 @@
 #include "util/memory.h"
 
 
+int (*mem_low_memory_hook)(void);
+
 #if !defined(DEBUG_MEMLEAK) && !defined(CONFIG_FASTMEM)
 
 static int alloc_try = 0;
@@ -30,6 +32,20 @@ static int
 patience(const char *of)
 {
 	//ELOG
+	static int in_hook;
+
+	/* First let the hook free unused memory (cached documents); retry
+	 * at once if it freed any. It frees nothing the second time, so this
+	 * cannot loop. */
+	if (mem_low_memory_hook && !in_hook) {
+		int freed;
+
+		in_hook = 1;
+		freed = mem_low_memory_hook();
+		in_hook = 0;
+		if (freed) return 1;
+	}
+
 	++alloc_try;
 	if (alloc_try < ALLOC_MAXTRIES) {
 		EL_ERROR("Out of memory (%s returned NULL): retry #%d/%d, "
