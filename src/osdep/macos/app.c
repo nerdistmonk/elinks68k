@@ -13,6 +13,7 @@
 #include <Gestalt.h>
 #include <Memory.h>
 #include <Menus.h>
+#include <OSUtils.h>
 #include <Quickdraw.h>
 #include <TextEdit.h>
 #include <ToolUtils.h>
@@ -216,6 +217,10 @@ do_update(WindowPtr win)
 static void
 handle_event(EventRecord *event)
 {
+	/* The event's time, position and data, and when it is handled. */
+	mac_entropy_add(event, sizeof(*event));
+	mac_entropy_sample();
+
 	switch (event->what) {
 	case mouseDown:
 		do_mouse_down(event);
@@ -275,6 +280,19 @@ void
 mac_app_init(void)
 {
 	int i;
+
+	{
+		/* Start-up state for the random generator's seed. */
+		unsigned long now;
+		long mem = FreeMem();
+		void *stack = &now;
+
+		GetDateTime(&now);
+		mac_entropy_add(&now, sizeof(now));
+		mac_entropy_add(&mem, sizeof(mem));
+		mac_entropy_add(&stack, sizeof(stack));
+		mac_entropy_sample();
+	}
 
 	MaxApplZone();
 	for (i = 0; i < 8; i++) MoreMasters();

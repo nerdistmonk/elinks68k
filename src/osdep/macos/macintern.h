@@ -44,6 +44,13 @@ char *mac_clipboard_get(void);
 /* Puts @text (LF line breaks) on the clipboard. */
 void mac_clipboard_set(const char *text);
 
+/* sys.c: entropy for the random generator. Samples are timing data;
+ * mac_entropy_get() copies the pool (up to @size bytes) after a fresh
+ * sample and returns the number of bytes copied. */
+void mac_entropy_add(const void *data, size_t len);
+void mac_entropy_sample(void);
+size_t mac_entropy_get(unsigned char *buf, size_t size);
+
 /* vfd.c: the file descriptor table. */
 enum mac_fd_kind {
 	MAC_FD_FREE,

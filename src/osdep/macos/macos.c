@@ -7,6 +7,7 @@
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "elinks.h"
 
@@ -15,6 +16,7 @@
 #include "osdep/macos/macintern.h"
 #include "osdep/osdep.h"
 #include "terminal/color.h"
+#include "util/memory.h"
 
 static void (*terminal_resize_callback)(void);
 static timer_id_T resize_timer = TIMER_ID_UNDEF;
@@ -144,4 +146,17 @@ long
 os_get_free_mem_in_mib(void)
 {
 	return mac_app_free_mem() / (1024L * 1024L);
+}
+
+void
+os_seed_random(unsigned char **pool, int *pool_size)
+{
+	unsigned char buf[256];
+	size_t n = mac_entropy_get(buf, sizeof(buf));
+
+	*pool = (unsigned char *) mem_alloc(n);
+	*pool_size = 0;
+	if (!*pool) return;
+	memcpy(*pool, buf, n);
+	*pool_size = n;
 }

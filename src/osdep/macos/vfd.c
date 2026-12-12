@@ -547,7 +547,7 @@ select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeo
 		FD_ZERO(&w);
 		/* Finished lookups write their answers into pipes. */
 		mac_dns_poll();
-		mac_net_activity(1);
+		if (mac_net_activity(1)) mac_entropy_sample();
 		for (fd = 0; fd < nfds; fd++) {
 			if (rfds && FD_ISSET(fd, rfds) && fd_readable(fd)) {
 				FD_SET(fd, &r);

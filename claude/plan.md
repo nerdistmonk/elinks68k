@@ -49,7 +49,7 @@
     raw HFS first (hfsutils cannot read it directly). It contains Universal Interfaces 3.4:
     `OpenTransport.h`, `OpenTptInternet.h`, `MacTCP.h`, plus 68k `OpenTransport.o`,
     `OpenTptInet.o` and `OpenTransportApp.o`.
-- Test machine: emulator (68030 + FPU, System 7.6.1, Open Transport 1.1.2+) and/or a real IIci.
+- Test machine: emulator (68030 + FPU, System 7.6.1, Open Transport 1.1.2+) (Basilisk68k; there is no real Mac).
   Always quit via **Special > Shut Down** in the guest; never kill the emulator.
   - Supplied: `IICI.rom` (512 KB) and `Q650.rom` (1 MB, Quadra 650) ROMs, and a 1.5 GB
     bootable Mac OS 7.6.1 disk (`system7c`) with Open Transport, TCP/IP and CFM-68K installed.
@@ -421,6 +421,50 @@ Status: done (not yet committed).
 ### M6 — TLS on Mac
 - BearSSL on the OT shim, Mac entropy, CA store in resources/prefs.
 - Exit: HTTPS and Gemini work on a IIci-class guest; handshake time measured.
+
+Status: done (not yet committed).
+- Entropy (`osdep/macos/sys.c`): a 256-byte pool fed with `Microseconds` + `TickCount`
+  samples at start-up (with the date, free memory and a stack address), on every Toolbox
+  event (the whole `EventRecord` too) and on every network notifier wake-up.
+  `os_seed_random()` (`macos.c`, as DOS) hands it to ELinks.
+- `network/ssl/ssl.c` (BearSSL): one HMAC-DRBG for nonces and TLS. Where BearSSL has no
+  system seeder (the Mac), every new connection reseeds it from the pool and injects 32
+  bytes into the BearSSL engine; without real entropy nothing is injected, so the
+  handshake fails (BR_ERR_NO_RANDOM) instead of running on a guessable seed.
+- Seed file (user decision): `random_seed` (32 bytes) in the config folder
+  (`Preferences:ELinks`), mixed in at first use and rewritten at once, then rewritten at
+  quit after a reseed. Mac only; Linux has `getrandom`.
+- Time: BearSSL's certificate dates use `time()` only on systems it recognises; the Mac
+  build defines `BR_USE_UNIX_TIME` (newlib's `time()` there is UTC, `files.c`).
+- CA store: unchanged (built-in Mozilla roots, or `connection.ssl.trusted_ca_file`, a POSIX
+  path such as `/untitled/ca.pem`). No CA folder.
+- Bug fixed: `document/gemini/renderer.c` leaked its HTML buffer on every Gemini page
+  (LeakSanitizer, 19200 bytes for a 2000-line page; `render_html_document()` does not
+  keep the buffer). All platforms.
+- Handshake times (emulator with the speed limit on; ECDHE-RSA 2048 for Gemini, ECDHE-ECDSA
+  P-256 through the sandbox's TLS proxy for HTTPS):
+  - IIci, 25 MHz: Gemini ~15 s from Return to the request; HTTPS (full chain verified)
+    ~30 s to "Getting headers". A 2000-line (70 KB) Gemini page took ~2 minutes more.
+  - Quadra 650, 33 MHz: Gemini 3.1 s; HTTPS ~10 s to the page.
+  - Basilisk68k's speed limit (`cpulimit`, `cpuspeed`) matches the IIci and Quadra 650, so
+    these are the machines' times. There is no real Mac to compare with.
+- Checked on Basilisk68k (`ether slirp`): Gemini (page, 51 error, long page) and verified
+  HTTPS of `raw.githubusercontent.com` (the sandbox's mkcert CA as `trusted_ca_file`) on
+  the IIci and Quadra 650 ROMs; without that file the same site fails ("SSL error") and
+  "Retry without verification" loads it. A test CA with four servers named `localtest.me`
+  (an OT `Hosts` file in the System Folder, `localtest.me A 10.0.2.2`, mapped the name):
+  good certificate loads; wrong name, expired and self-signed are rejected; self-signed
+  loads after the retry. `random_seed` changed between two runs; a 1 MB download in the
+  second run was byte-identical.
+- Test notes: the Finder rebuilds the desktop file on many fresh boots; press Stop.
+  `cpulimit true` with `cpuspeed 25` (IIci) or 33 (`modelid 30`) for timing. The
+  emulator's `/proc/<pid>/mem` must be read unbuffered (`buffering=0`), or repeated reads
+  return stale data.
+- Linux: profile at `-O0`/`-O2`, ASan/UBSan, and ASan/UBSan with BearSSL's system seeders
+  off (`-DBR_USE_URANDOM=0 -DBR_USE_GETENTROPY=0 -DBR_RDRAND=0`, as on the Mac):
+  warning-free, 5/5 tests. Sanitizer sessions: verified HTTPS, Gemini (long page,
+  index, 51 error), and the four test certificates (good accepted, others rejected),
+  all exit 0 with no reports; the no-seeder build fails TLS cleanly.
 
 ### M7 — Polish and release
 - Memory/cache tuning, performance pass, docs (build + install), `.sit`/`.dsk` release.

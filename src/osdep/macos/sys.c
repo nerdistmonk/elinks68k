@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <reent.h>
 #include <stddef.h>
+#include <string.h>
 #include <sys/time.h>
 #include <sys/times.h>
 #include <sys/types.h>
@@ -13,6 +14,7 @@
 
 #include <OSUtils.h>
 #include <Processes.h>
+#include <Timer.h>
 
 #include "osdep/macos/macintern.h"
 
@@ -128,4 +130,55 @@ sleep(unsigned int seconds)
 
 	Delay(seconds * 60, &final);
 	return 0;
+}
+
+/* Entropy for BearSSL, which finds no system source on Mac OS. Timing
+ * samples (Microseconds, TickCount) of events are folded into a pool;
+ * ELinks hashes the whole pool into its random generator
+ * (os_seed_random(), network/ssl/ssl.c). The pool is not a generator
+ * itself, only an accumulator. */
+
+#define POOL_SIZE 256
+
+static unsigned char pool[POOL_SIZE];
+static unsigned int pool_pos;
+static unsigned long pool_added;
+
+void
+mac_entropy_add(const void *data, size_t len)
+{
+	const unsigned char *p = data;
+
+	while (len--) {
+		unsigned char b = pool[pool_pos];
+
+		b = (unsigned char) ((b << 3) | (b >> 5));
+		pool[pool_pos] = b ^ *p++ ^ pool[(pool_pos + 97) % POOL_SIZE];
+		pool_pos = (pool_pos + 1) % POOL_SIZE;
+		pool_added++;
+	}
+}
+
+void
+mac_entropy_sample(void)
+{
+	UnsignedWide us;
+	unsigned long ticks = TickCount();
+
+	Microseconds(&us);
+	mac_entropy_add(&us, sizeof(us));
+	mac_entropy_add(&ticks, sizeof(ticks));
+}
+
+size_t
+mac_entropy_get(unsigned char *buf, size_t size)
+{
+	size_t n = size < POOL_SIZE ? size : POOL_SIZE;
+	size_t i;
+
+	mac_entropy_sample();
+	memcpy(buf, pool, n);
+	for (i = 0; i < sizeof(pool_added) && i < n; i++)
+		buf[i] ^= (unsigned char) (pool_added >> (8 * i));
+	return n;
 }

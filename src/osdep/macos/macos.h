@@ -11,6 +11,10 @@ extern "C" {
  * that receives the answer in network/dns.c's async format, or -1. */
 int mac_start_dns_lookup(const char *name);
 
+/* Timing entropy gathered since start-up, in a mem_alloc()ed buffer, for
+ * seeding a random generator. *pool is NULL and *pool_size 0 on failure. */
+void os_seed_random(unsigned char **pool, int *pool_size);
+
 #ifdef __cplusplus
 }
 #endif

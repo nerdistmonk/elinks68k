@@ -252,4 +252,7 @@ render_gemini_document(struct cache_entry *cached, struct document *document,
 	add_to_string(&html, "</body></html>");
 
 	render_html_document(cached, document, &html);
+	/* The HTML renderer does not keep the buffer (render_encoded_document()
+	 * frees its own the same way). */
+	done_string(&html);
 }

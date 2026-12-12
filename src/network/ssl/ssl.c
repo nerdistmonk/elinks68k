@@ -31,6 +31,7 @@
 
 #include "elinks.h"
 
+#include "config/home.h"
 #include "intl/libintl.h"
 #include "main/main.h"
 #include "main/module.h"
@@ -434,6 +435,106 @@ static struct module gnutls_module = struct_module(
 
 #elif defined(CONFIG_BEARSSL)
 
+/* The random generator for nonces and, where BearSSL finds no system
+ * source (68k Mac OS), for seeding each TLS connection. */
+static br_hmac_drbg_context bearssl_rng;
+static int bearssl_rng_ready;
+/* Whether it has had real entropy; only then does it seed TLS. */
+static int bearssl_rng_strong;
+
+#ifdef CONFIG_OS_MACOS
+/* Part of the generator's output is kept in this file between runs, so
+ * that a fresh start does not depend only on the timing gathered since
+ * launch. It is rewritten as soon as it has been read. */
+#define BEARSSL_SEED_FILE	"random_seed"
+#define BEARSSL_SEED_SIZE	32
+
+static char *
+bearssl_seed_path(void)
+{
+	char *dir = get_xdg_config_home();
+
+	return dir ? straconcat(dir, BEARSSL_SEED_FILE, (char *) NULL) : NULL;
+}
+
+static void
+bearssl_write_seed(void)
+{
+	char *path = bearssl_seed_path();
+	unsigned char seed[BEARSSL_SEED_SIZE];
+	FILE *f;
+
+	if (!path) return;
+	br_hmac_drbg_generate(&bearssl_rng, seed, sizeof(seed));
+	f = fopen(path, "wb");
+	if (f) {
+		fwrite(seed, 1, sizeof(seed), f);
+		fclose(f);
+	}
+	mem_free(path);
+}
+
+static void
+bearssl_read_seed(void)
+{
+	char *path = bearssl_seed_path();
+	unsigned char seed[BEARSSL_SEED_SIZE];
+	FILE *f;
+	size_t n;
+
+	if (!path) return;
+	f = fopen(path, "rb");
+	if (f) {
+		n = fread(seed, 1, sizeof(seed), f);
+		fclose(f);
+		if (n) br_hmac_drbg_update(&bearssl_rng, seed, n);
+	}
+	mem_free(path);
+}
+#endif
+
+/* Mixes in what the system has: its seeder, or on Mac OS the timing pool. */
+static int
+bearssl_rng_reseed(void)
+{
+	br_prng_seeder seeder = br_prng_seeder_system(NULL);
+#ifdef CONFIG_OS_MACOS
+	unsigned char *pool;
+	int pool_size;
+
+	os_seed_random(&pool, &pool_size);
+	if (pool) {
+		br_hmac_drbg_update(&bearssl_rng, pool, pool_size);
+		mem_free(pool);
+		return 1;
+	}
+#endif
+	return seeder && seeder(&bearssl_rng.vtable);
+}
+
+static void
+bearssl_rng_init(void)
+{
+	if (bearssl_rng_ready) return;
+	br_hmac_drbg_init(&bearssl_rng, &br_sha256_vtable, NULL, 0);
+	bearssl_rng_strong = bearssl_rng_reseed();
+	if (!bearssl_rng_strong) {
+		/* No entropy source at all: nonces stay unique but
+		 * guessable, and TLS fails (BR_ERR_NO_RANDOM). */
+		struct { time_t t; clock_t c; const void *p; } weak;
+
+		weak.t = time(NULL);
+		weak.c = clock();
+		weak.p = &weak;
+		br_hmac_drbg_update(&bearssl_rng, &weak, sizeof(weak));
+	}
+#ifdef CONFIG_OS_MACOS
+	bearssl_read_seed();
+	bearssl_write_seed();
+#endif
+	bearssl_rng_ready = 1;
+}
+
 /* Trust anchors in use: the built-in set, or the certificates loaded from
  * connection.ssl.trusted_ca_file. */
 static const br_x509_trust_anchor *bearssl_ta;
@@ -636,6 +737,12 @@ done_bearssl(struct module *module)
 	ELOG
 	size_t i;
 
+#ifdef CONFIG_OS_MACOS
+	if (bearssl_rng_ready) {
+		bearssl_rng_reseed();
+		bearssl_write_seed();
+	}
+#endif
 	if (!bearssl_ta_loaded) return;
 
 	for (i = 0; i < bearssl_ta_num; i++)
@@ -984,6 +1091,23 @@ init_ssl_connection(struct socket *socket,
 		br_ssl_engine_set_x509(&state->sc.eng, &state->nv.vtable);
 	}
 
+	if (!br_prng_seeder_system(NULL)) {
+		/* BearSSL cannot seed itself here: give it fresh output of
+		 * ELinks' generator, reseeded with the timing gathered so far. */
+		unsigned char seed[32];
+
+		bearssl_rng_init();
+		if (bearssl_rng_reseed()) bearssl_rng_strong = 1;
+		/* Without real entropy BearSSL is left unseeded, so the
+		 * handshake fails (BR_ERR_NO_RANDOM) rather than run on a
+		 * guessable seed. */
+		if (bearssl_rng_strong) {
+			br_hmac_drbg_generate(&bearssl_rng, seed, sizeof(seed));
+			br_ssl_engine_inject_entropy(&state->sc.eng, seed,
+						     sizeof(seed));
+		}
+	}
+
 	if (!br_ssl_client_reset(&state->sc,
 				 is_ip_address(host, strlen(host)) ? NULL : host,
 				 0)) {
@@ -1083,26 +1207,8 @@ random_nonce(unsigned char buf[], size_t size)
 #elif defined(CONFIG_GNUTLS)
 	gcry_create_nonce(buf, size);
 #elif defined(CONFIG_BEARSSL)
-	static br_hmac_drbg_context drbg;
-	static int seeded;
-
-	if (!seeded) {
-		br_prng_seeder seeder = br_prng_seeder_system(NULL);
-
-		br_hmac_drbg_init(&drbg, &br_sha256_vtable, NULL, 0);
-		if (!seeder || !seeder(&drbg.vtable)) {
-			/* No system entropy source: nonces stay unique but
-			 * guessable. TLS itself fails without one. */
-			struct { time_t t; clock_t c; const void *p; } weak;
-
-			weak.t = time(NULL);
-			weak.c = clock();
-			weak.p = &weak;
-			br_hmac_drbg_update(&drbg, &weak, sizeof(weak));
-		}
-		seeded = 1;
-	}
-	br_hmac_drbg_generate(&drbg, buf, size);
+	bearssl_rng_init();
+	br_hmac_drbg_generate(&bearssl_rng, buf, size);
 #else
 # error unsupported SSL library
 #endif

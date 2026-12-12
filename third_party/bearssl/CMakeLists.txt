@@ -16,3 +16,8 @@ set_target_properties(bearssl PROPERTIES
 if(NOT CONFIG_OS_MACOS)
 	set_target_properties(bearssl PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endif()
+# BearSSL takes the time for certificate checks from time() only on systems
+# it recognises; Retro68's newlib time() gives UTC (src/osdep/macos).
+if(CONFIG_OS_MACOS)
+	target_compile_definitions(bearssl PRIVATE BR_USE_UNIX_TIME=1)
+endif()
