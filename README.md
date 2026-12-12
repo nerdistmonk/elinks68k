@@ -29,11 +29,26 @@ commit `d3c2730c`) in two forms, holding the same application:
 - [`release/elinks.bin`](release/elinks.bin): the application in MacBinary, for
   transfer by network or other tools; decode it with StuffIt Expander or similar.
 
+A second build with JavaScript (QuickJS-ng with NetSurf libdom/libcss; commit
+`f66ba165`) is there too, named so that both can be kept side by side; its volume and
+application are called `elinks-js`:
+
+- [`release/elinks-js.dsk`](release/elinks-js.dsk): a 3.2 MB HFS disk image.
+- [`release/elinks-js.bin`](release/elinks-js.bin): the application in MacBinary.
+
+Scripts are off until turned on in Options (ECMAScript > Enable). Scripts are slow on
+these machines, and the memory of pages whose scripts ran is not given back yet, so two
+large scripted pages in a row may not fit. This build opens `http://frogfind.com/` at
+start. Both builds share `System Folder:Preferences:ELinks`. The JavaScript build has
+not been tested as much as the plain one.
+
 SHA-256:
 
 ```
 9bd0ef08aae57fb3274caca4c4ebd1951f87d8abd1c6df687820c65fd70c7060  elinks.bin
 3f515512bf239b926eac2b00cb45ff183f36a91386b8ef13ff44eb08dc865648  elinks.dsk
+30a92ef2670ad28e7dd7dc75896383d1bd84cd6d771006ed9679c9deda51febf  elinks-js.bin
+3e93b5ab6c7a62c2c0b369b24f505c1cf1b3630afcca56e4440cc49257a3a835  elinks-js.dsk
 ```
 
 On first start ELinks creates `System Folder:Preferences:ELinks`, which holds its
@@ -82,6 +97,8 @@ Retro68.
    ```
    The results are in `build-macos-68k/src/`: `elinks.bin` (MacBinary), `elinks.dsk`
    (HFS image) and `elinks.APPL`.
+   This builds JavaScript in; add `-DELINKS_QUICKJS=OFF` to the configure step for
+   the plain build.
 
 The build must be free of warnings. For a native Linux build of the same feature set
 (useful for testing and sanitizers), use the `macos-min` preset; add
