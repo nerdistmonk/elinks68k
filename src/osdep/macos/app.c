@@ -1,6 +1,7 @@
-/* The 68k Mac OS application: Toolbox start-up, the ELinks window, menus
- * and event handling. select() (vfd.c) calls mac_app_events() while it
- * waits, so events are handled whenever ELinks is idle. */
+/* The 68k Mac OS application: Toolbox start-up, menus and event handling.
+ * The window itself is console.c's. select() (vfd.c) calls
+ * mac_app_events() while it waits, so events are handled whenever ELinks
+ * is idle. */
 
 #include <string.h>
 
@@ -17,6 +18,7 @@
 #include <ToolUtils.h>
 #include <Windows.h>
 
+#include "osdep/macos/console.h"
 #include "osdep/macos/macintern.h"
 
 #define MBAR_ID		128
@@ -27,16 +29,11 @@
 
 enum { APPLE_ABOUT = 1 };
 enum { FILE_QUIT = 1 };
-
-/* Terminal size of the window; fixed until the console window (M4). */
-#define TERM_COLS	80
-#define TERM_ROWS	25
-#define TERM_FONT_SIZE	9
-#define TERM_MARGIN	4
+enum { EDIT_UNDO = 1, EDIT_CUT = 3, EDIT_COPY, EDIT_PASTE, EDIT_CLEAR };
 
 static WindowPtr window;
 static int quit_requested;
-static int cell_width = 6, cell_height = 11;
+static int wake_requested;
 
 static void
 request_quit(void)
@@ -110,8 +107,10 @@ do_menu(long choice)
 		if (item == FILE_QUIT) request_quit();
 		break;
 	case EDIT_MENU:
-		/* Only desk accessories use the Edit menu so far. */
-		SystemEdit(item - 1);
+		if (SystemEdit(item - 1)) break;	/* a desk accessory's */
+		if (FrontWindow() != window) break;
+		if (item == EDIT_COPY) console_copy();
+		else if (item == EDIT_PASTE) console_paste();
 		break;
 	}
 	HiliteMenu(0);
@@ -120,11 +119,24 @@ do_menu(long choice)
 static void
 update_menus(void)
 {
+	static const short items[] = {
+		EDIT_UNDO, EDIT_CUT, EDIT_COPY, EDIT_PASTE, EDIT_CLEAR
+	};
 	MenuHandle edit = GetMenuHandle(EDIT_MENU);
 	WindowPtr front = FrontWindow();
+	int da = front && ((WindowPeek) front)->windowKind < 0;
+	int ours = front && front == window;
+	unsigned i;
 
-	/* The Edit menu is for desk accessories. */
-	if (front && ((WindowPeek) front)->windowKind < 0)
+	/* Desk accessories get the whole Edit menu, the ELinks window
+	 * Copy and Paste. */
+	for (i = 0; i < sizeof(items) / sizeof(items[0]); i++) {
+		if (da || (ours && (items[i] == EDIT_COPY || items[i] == EDIT_PASTE)))
+			EnableItem(edit, items[i]);
+		else
+			DisableItem(edit, items[i]);
+	}
+	if (da || ours)
 		EnableItem(edit, 0);
 	else
 		DisableItem(edit, 0);
@@ -154,8 +166,18 @@ do_mouse_down(EventRecord *event)
 		if (win == window && TrackGoAway(win, event->where))
 			request_quit();
 		break;
+	case inGrow:
+		if (win == window) console_grow(event->where);
+		break;
+	case inZoomIn:
+	case inZoomOut:
+		if (win == window) console_zoom(event->where, part);
+		break;
 	case inContent:
-		if (win != FrontWindow()) SelectWindow(win);
+		if (win != FrontWindow())
+			SelectWindow(win);
+		else if (win == window)
+			console_click(event);
 		break;
 	}
 }
@@ -172,7 +194,7 @@ do_key_down(EventRecord *event)
 		}
 		return;
 	}
-	mac_console_input(&c, 1);
+	if (window && FrontWindow() == window) console_key(event);
 }
 
 static void
@@ -180,10 +202,13 @@ do_update(WindowPtr win)
 {
 	GrafPtr saved;
 
+	if (win == window) {
+		console_update();
+		return;
+	}
 	GetPort(&saved);
 	SetPort(win);
 	BeginUpdate(win);
-	EraseRect(&win->portRect);
 	EndUpdate(win);
 	SetPort(saved);
 }
@@ -195,12 +220,24 @@ handle_event(EventRecord *event)
 	case mouseDown:
 		do_mouse_down(event);
 		break;
+	case mouseUp:
+		console_mouse_up(event);
+		break;
 	case keyDown:
 	case autoKey:
 		do_key_down(event);
 		break;
 	case updateEvt:
 		do_update((WindowPtr) event->message);
+		break;
+	case activateEvt:
+		if ((WindowPtr) event->message == window)
+			console_activate(event->modifiers & activeFlag);
+		break;
+	case osEvt:
+		if (((event->message >> 24) & 0xFF) == suspendResumeMessage
+		    && FrontWindow() == window)
+			console_activate(event->message & resumeFlag);
 		break;
 	case kHighLevelEvent:
 		AEProcessAppleEvent(event);
@@ -213,9 +250,23 @@ mac_app_events(long ticks)
 {
 	EventRecord event;
 
+	/* While the button is held, poll the mouse for drags. */
+	if (console_tracking() && ticks > 2) ticks = 2;
 	if (WaitNextEvent(everyEvent, &event, ticks, NULL))
 		handle_event(&event);
+	console_track();
+
+	if (wake_requested) {
+		wake_requested = 0;
+		return 1;
+	}
 	return quit_requested;
+}
+
+void
+mac_app_wake(void)
+{
+	wake_requested = 1;
 }
 
 /* Start-up and shut-down */
@@ -223,8 +274,6 @@ mac_app_events(long ticks)
 void
 mac_app_init(void)
 {
-	FontInfo info;
-	Rect bounds;
 	int i;
 
 	MaxApplZone();
@@ -241,49 +290,24 @@ mac_app_init(void)
 
 	SetMenuBar(GetNewMBar(MBAR_ID));
 	AppendResMenu(GetMenuHandle(APPLE_MENU), 'DRVR');
-	update_menus();
 
 	install_apple_events();
 
-	/* Created hidden, then sized for the terminal in Monaco 9. The font
-	 * is set and measured in the window's own port: changing the Window
-	 * Manager port's font would change the menu bar's for every
-	 * application. */
-	SetRect(&bounds, 0, 0, TERM_COLS * cell_width + 2 * TERM_MARGIN,
-		TERM_ROWS * cell_height + 2 * TERM_MARGIN);
-	OffsetRect(&bounds, 10, GetMBarHeight() + 30);
-
-	window = NewCWindow(NULL, &bounds, (ConstStr255Param) "\pELinks", false,
-			    noGrowDocProc, (WindowPtr) -1, true, 0);
-	if (!window) return;
-
-	SetPort(window);
-	TextFont(kFontIDMonaco);
-	TextSize(TERM_FONT_SIZE);
-	GetFontInfo(&info);
-	cell_width = CharWidth('M');
-	cell_height = info.ascent + info.descent + info.leading;
-	SizeWindow(window, TERM_COLS * cell_width + 2 * TERM_MARGIN,
-		   TERM_ROWS * cell_height + 2 * TERM_MARGIN, false);
-	ShowWindow(window);
+	window = console_create();
+	update_menus();
 }
 
 void
 mac_app_done(void)
 {
-	if (window) {
-		DisposeWindow(window);
-		window = NULL;
-	}
+	console_dispose();
+	window = NULL;
 }
 
 void
 mac_app_terminal_size(int *cols, int *rows, int *cw, int *ch)
 {
-	*cols = TERM_COLS;
-	*rows = TERM_ROWS;
-	*cw = cell_width;
-	*ch = cell_height;
+	console_size(cols, rows, cw, ch);
 }
 
 long

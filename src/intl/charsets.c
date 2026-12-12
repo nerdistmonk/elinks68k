@@ -1542,7 +1542,11 @@ get_cp_index(const char *name)
 	int syscp = 0;
 
 	if (!c_strcasecmp(name, "System")) {
-#if HAVE_LANGINFO_CODESET
+#if defined(CONFIG_OS_MACOS)
+		/* The Mac OS character set; newlib's locale knows nothing of it. */
+		name = "Macintosh";
+		syscp = SYSTEM_CHARSET_FLAG;
+#elif HAVE_LANGINFO_CODESET
 		name = nl_langinfo(CODESET);
 		syscp = SYSTEM_CHARSET_FLAG;
 #else
@@ -1635,7 +1639,11 @@ get_cp_index(const char *name)
 	int syscp = 0;
 
 	if (!c_strcasecmp(name, "System")) {
-#if HAVE_LANGINFO_CODESET
+#if defined(CONFIG_OS_MACOS)
+		/* The Mac OS character set; newlib's locale knows nothing of it. */
+		name = "Macintosh";
+		syscp = SYSTEM_CHARSET_FLAG;
+#elif HAVE_LANGINFO_CODESET
 		name = nl_langinfo(CODESET);
 		syscp = SYSTEM_CHARSET_FLAG;
 #else

@@ -1077,6 +1077,19 @@ static union option_info config_options_info[] = {
 #endif
 	/* Keep options in alphabetical order. */
 
+#ifdef CONFIG_OS_MACOS
+	/* The Mac OS window draws VT100 line graphics and 256 colours. */
+#define TERMINAL_TYPE_DEFAULT	1
+#ifdef CONFIG_256_COLORS
+#define TERMINAL_COLORS_DEFAULT	3
+#else
+#define TERMINAL_COLORS_DEFAULT	1
+#endif
+#else
+#define TERMINAL_TYPE_DEFAULT	0
+#define TERMINAL_COLORS_DEFAULT	0
+#endif
+
 	INIT_OPT_TREE("", N_("Terminals"),
 		"terminal", OPT_AUTOCREATE,
 		N_("Terminal options.")),
@@ -1109,7 +1122,7 @@ static union option_info config_options_info[] = {
 	 * switch charsets.  So, it will work in any terminal that
 	 * understands UTF-8 and has the characters in its font.  */
 	INIT_OPT_INT("terminal._template_", N_("Type"),
-		"type", OPT_ZERO, 0, 5, 0,
+		"type", OPT_ZERO, 0, 5, TERMINAL_TYPE_DEFAULT,
 		N_("Terminal type; matters mostly only when drawing frames "
 		"and dialog box borders:\n"
 		"0 is dumb terminal type, ASCII art\n"
@@ -1164,7 +1177,7 @@ static union option_info config_options_info[] = {
 		"so that inversed text is displayed correctly.")),
 
 	INIT_OPT_INT("terminal._template_", N_("Color mode"),
-		"colors", OPT_ZERO, 0, COLOR_MODES - 1, 0,
+		"colors", OPT_ZERO, 0, COLOR_MODES - 1, TERMINAL_COLORS_DEFAULT,
 		/* The list of modes must be at the end of this string
 		 * because AsciiDoc 7.1.2 does not support continuing
 		 * an outer list entry after an inner list.

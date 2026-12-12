@@ -270,6 +270,7 @@ mac_preferences_dir(char *buf, size_t size)
 static int
 get_cat_info(const char *path, CInfoPBRec *pb, unsigned char hfs[256])
 {
+	FSSpec spec;
 	OSErr err;
 
 	if (mac_path_to_hfs(path, hfs)) return -1;
@@ -281,6 +282,10 @@ get_cat_info(const char *path, CInfoPBRec *pb, unsigned char hfs[256])
 		errno = mac_errno(err);
 		return -1;
 	}
+	/* With a full path, ioVRefNum stays 0; readdir() and st_dev need
+	 * the real volume. */
+	if (FSMakeFSSpec(0, 0, hfs, &spec) == noErr)
+		pb->hFileInfo.ioVRefNum = spec.vRefNum;
 	return 0;
 }
 

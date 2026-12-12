@@ -214,7 +214,7 @@ _write_r(struct _reent *reent, int fd, const void *buf, size_t count)
 
 	switch (f->kind) {
 	case MAC_FD_CONSOLE_OUT:
-		/* The window does not show terminal output yet (M4). */
+		mac_console_output(buf, count);
 		return count;
 
 	case MAC_FD_PIPE_WRITE:
@@ -492,7 +492,7 @@ select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeo
 	for (;;) {
 		fd_set r, w;
 		int ready = 0;
-		int quit;
+		int wake;
 		long sleep;
 
 		FD_ZERO(&r);
@@ -523,9 +523,9 @@ select(int nfds, fd_set *rfds, fd_set *wfds, fd_set *efds, struct timeval *timeo
 			sleep = 0x7FFFFFFF;
 		}
 
-		quit = mac_app_events(sleep);
+		wake = mac_app_events(sleep);
 
-		if (quit || (timeout && TickCount() >= deadline)) {
+		if (wake || (timeout && TickCount() >= deadline)) {
 			if (rfds) FD_ZERO(rfds);
 			if (wfds) FD_ZERO(wfds);
 			if (efds) FD_ZERO(efds);

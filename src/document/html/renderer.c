@@ -563,7 +563,11 @@ good_char:
 					part->spaces[x] = html_context->options->wrap_nbsp;
 				} else {
 					part->spaces[x] = (*chars == ' ');
-					schar->data = *chars;
+					/* Unsigned: a frame character such as
+					 * BORDER_DHLINE (0xCD) must not be sign-
+					 * extended, or the terminal driver does not
+					 * translate it. */
+					schar->data = (unsigned char) *chars;
 					schar->number = html_context->current_number;
 				}
 				copy_screen_chars(&POS(x, y), schar, 1);

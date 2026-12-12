@@ -315,6 +315,61 @@ Status: done.
 - ANSI interpreter, colour grid, keyboard, resize, menus, mouse, clipboard.
 - Exit: `about:` pages, option manager, bookmarks, and `file:` browsing fully usable.
 
+Status: done (not yet committed).
+- `src/osdep/macos/console.c` (Toolbox side, `console.h` for `app.c`): the window is a grid
+  of cells in Monaco 9, sized from the font in the window's own port; starts at 80x25,
+  minimum 20x5. ELinks' output on descriptors 1-2 goes through `mac_console_output()`:
+  a VT100/ECMA-48 interpreter (CUP, cursor moves, ED, EL, SGR incl. `38;5`/`48;5`, bold,
+  italic, underline, strike, reverse; `ESC ( 0`/`ESC ) 0` with SO/SI for line drawing;
+  DECSC/DECRC; delayed wrap; private modes and OSC titles ignored). Dirty rows are redrawn
+  in runs of equal rendition after each write; edge cells also paint the margins. Line
+  graphics are drawn with QuickDraw lines; bold is overstruck (QuickDraw's bold is wider
+  than a cell). Colours are ELinks' own palettes (`get_term_color16/256`, passed in by
+  `init_osdep`); on a 1-bit screen each cell becomes black/white by luminance.
+- Input is fed back as the terminal sequences `terminal/kbd.c` already decodes: keys by
+  Mac key code (arrows, Home/End/PgUp/PgDn, forward delete, Help as Insert, F1-F12, Delete
+  as backspace, keypad Enter); Option characters arrive as Mac Roman bytes. Mouse: SGR
+  1006 (`ESC [ < b;x;y M/m`), drags polled while the button is down, Control-click is
+  the right button (link menu). `handle_mouse()` etc. only switch reporting on and off.
+- Resize: grow box and zoom box; the window snaps to whole cells and the resize callback
+  runs from a 0 ms timer (`mac_terminal_resized()` + `mac_app_wake()`, which makes
+  `select()` return so the main loop runs it).
+- Clipboard: Edit > Copy sends Ctrl-Insert (ELinks' copy-clipboard), Edit > Paste
+  sends the TEXT scrap as a bracketed paste. `set_clipboard_text()` also writes the scrap
+  and `get_clipboard_text()` reads it first (osdep.c), so ELinks' own Ctrl-V and the
+  Mac menu agree. CR <-> LF converted. Edit menu: Copy/Paste for the ELinks window,
+  everything for desk accessories.
+- Terminal defaults on the Mac (`config/options.inc`): `TERM=macos` (set in
+  `init_osdep`), type 1 (VT100 frames) and colours 3 (256); other platforms unchanged.
+  The "System" charset is Macintosh (`intl/charsets.c`; newlib's `nl_langinfo` says
+  ASCII).
+- Bugs found and fixed:
+  - `document/html/renderer.c` `set_hline()` (all platforms, unibyte terminal charsets):
+    `schar->data = *chars` sign-extended frame characters, so `<hr>` (BORDER_DHLINE 0xCD)
+    skipped the frame table and went out raw (VT100: 0xCD inside SO/SI). Confirmed in gdb
+    on Linux (`data=4294967245`); now `qqq…`.
+  - `osdep/macos/files.c`: `opendir()` of a full path kept `ioVRefNum` 0, so `readdir()`
+    listed the default volume's root instead of the folder. The volume now comes from
+    `FSMakeFSSpec`.
+  - `bfu/msgbox.c`: `-fsanitize=undefined` at `-O1` warned "null format string" (UBSan's
+    nonnull check gives fortify a NULL path); `msg_text_do()` now returns NULL for a NULL
+    format.
+- Checked on Basilisk68k, IIci (1-bit and 256 colours) and Quadra 650 (`modelid 30`,
+  colour): welcome dialog, Go to URL, `about:`, `file:///untitled/` and folders (Mac Roman
+  names), link clicks, Page Down, ELinks menus by mouse and arrows, Setup > Terminal
+  options, option manager, add bookmark and bookmark manager, Option-e e / Option-u o
+  give é ö, Control-click link menu, grow and zoom, Edit > Copy/Paste and Cmd-C/Cmd-V,
+  clipboard both ways with SimpleText, ELinks' quit dialog, File > Quit; every run shut
+  down from the Special menu.
+- Emulator notes: Basilisk68k swaps Option and Command by default (`swap_opt_cmd`), so
+  under xdotool Alt is Command and Super is Option. The guest's colour depth is set in
+  Monitors and kept in PRAM (`displaycolordepth` did not change it). After switching
+  applications with the Application menu, xdotool Command keys sometimes went to the
+  previous application, also between the Finder and SimpleText without ELinks.
+- Linux: profile at `-O0` and `-O2` and an ASan/UBSan (`-O1`) build are warning-free,
+  5/5 tests pass; an interactive ASan/UBSan session (`<hr>` page, directory listing, Go to
+  URL, quit) exits 0 with no reports.
+
 ### M5 — Open Transport networking
 - OT socket shim, async DNS, integration in `mac_select`.
 - Exit: HTTP and Gopher pages load on the guest; downloads to HFS work.

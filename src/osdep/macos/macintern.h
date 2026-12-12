@@ -16,14 +16,33 @@ extern "C" {
 /* app.c: the application, its window and the Toolbox events. */
 void mac_app_init(void);
 void mac_app_done(void);
-/* Wait at most @ticks for an event and handle it. Returns nonzero once the
- * user or the system has asked the application to quit. */
+/* Wait at most @ticks for an event and handle it. Returns nonzero when
+ * select() should return at once: the user or the system has asked the
+ * application to quit, or work was queued for ELinks (mac_app_wake()). */
 int mac_app_events(long ticks);
+/* Makes the current or next mac_app_events() return nonzero. */
+void mac_app_wake(void);
 void mac_app_terminal_size(int *cols, int *rows, int *cell_w, int *cell_h);
 long mac_app_free_mem(void);
 
 /* macos.c: called by app.c when the application must quit. */
 void mac_request_quit(void);
+/* macos.c: called by console.c when the window's grid has a new size. */
+void mac_terminal_resized(void);
+
+/* console.c: the window's terminal. */
+/* Sets colour @index of the 16- or 256-colour palette (@table 16 or 256)
+ * to 0xRRGGBB. */
+void mac_console_set_color(int table, int index, unsigned long rgb);
+/* Terminal output written to the console descriptors. */
+void mac_console_output(const char *data, size_t len);
+/* Whether clicks are sent to ELinks as mouse events. */
+void mac_console_mouse(int on);
+/* The clipboard's text, with LF line breaks, in a malloc()ed string, or
+ * NULL if it has none. */
+char *mac_clipboard_get(void);
+/* Puts @text (LF line breaks) on the clipboard. */
+void mac_clipboard_set(const char *text);
 
 /* vfd.c: the file descriptor table. */
 enum mac_fd_kind {

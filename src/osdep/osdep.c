@@ -66,6 +66,9 @@
 #include "main/select.h"
 #include "osdep/osdep.h"
 #include "osdep/signals.h"
+#ifdef CONFIG_OS_MACOS
+#include "osdep/macos/macintern.h"
+#endif
 #include "session/session.h"
 #include "terminal/terminal.h"
 #include "util/conv.h"
@@ -455,6 +458,21 @@ get_clipboard_text(void)
 	}
 #endif
 
+#ifdef CONFIG_OS_MACOS
+	{
+		/* The Mac OS clipboard, so that text copied in other
+		 * applications can be pasted too. */
+		char *mac = mac_clipboard_get();
+
+		if (mac) {
+			char *text = stracpy(mac);
+
+			free(mac);
+			return text;
+		}
+	}
+#endif
+
 	return stracpy(empty_string_or_(clipboard));
 }
 
@@ -498,6 +516,9 @@ set_clipboard_text(char *data)
 	/* Shouldn't complain about leaks. */
 	if (clipboard) free(clipboard);
 	clipboard = strdup(data);
+#ifdef CONFIG_OS_MACOS
+	mac_clipboard_set(data);
+#endif
 }
 
 /* Set xterm-like term window's title. */
@@ -1021,7 +1042,7 @@ elinks_cfmakeraw(struct termios *t)
 }
 #endif
 
-#if !defined(CONFIG_MOUSE) || (!defined(CONFIG_GPM) && !defined(CONFIG_SYSMOUSE) && !defined(OS2_MOUSE) && !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_WIN32))
+#if !defined(CONFIG_MOUSE) || (!defined(CONFIG_GPM) && !defined(CONFIG_SYSMOUSE) && !defined(OS2_MOUSE) && !defined(CONFIG_OS_DOS) && !defined(CONFIG_OS_WIN32) && !defined(CONFIG_OS_MACOS))
 
 void *
 handle_mouse(int cons, void (*fn)(void *, char *, int),

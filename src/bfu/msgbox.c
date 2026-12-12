@@ -102,6 +102,8 @@ msg_text_do(char *format, va_list ap)
 	int infolen, len;
 	va_list ap2;
 
+	if (!format) return NULL;
+
 	va_copy(ap2, ap);
 
 	infolen = vsnprintf(NULL, 0, format, ap2);
