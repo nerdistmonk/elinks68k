@@ -122,3 +122,4 @@ emulator's preferences, `ether slirp` gives the guest network access (the host i
 - `third_party/zlib`: zlib (zlib licence).
 
 ELinks itself is under the GNU GPL version 2 (see `COPYING`).
+ELinks has a long development history (see `CREDITS`).
