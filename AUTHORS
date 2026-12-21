@@ -1,656 +1,655 @@
+Here is the list with all email addresses removed:
+
 Unicode2ascii replacement, entity name tables and Gopher code taken from lynx.
 Initial mailcap and mime.types file handling inspired from Mutt.
 FTP directory listing parsing based on GNU Wget code.
 
-
 People who contributed to Links/ELinks, in alphabetical order (if you are
 missing here or some of your contributions is, tell me):
 
+Adam Borowski
+Fixed xterm detection
 
-Adam Borowski <kilobyte@mimuw.edu.pl>
-	Fixed xterm detection
+Adam Golebiowski
+Polish translation updates
+Hints for gettexted strings
 
-Adam Golebiowski <adamg@pld-linux.org>
-	Polish translation updates
-	Hints for gettexted strings
+Adam Harvey
+Fixed sometimes badly posted form
 
-Adam Harvey <matlhdam@iinet.net.au>
-	Fixed sometimes badly posted form
+Alberto García
+Galician translation
 
-Alberto García <berto@gpul.org>
-	Galician translation
+Aldy Hernandez
+MacOS address resolution fix
 
-Aldy Hernandez <aldyh@cygnus.com>
-	MacOS address resolution fix
+Alex Antropoff
+'charset' attribute of META element
 
-Alex Antropoff <alex@tirastel.md>
-	'charset' attribute of META element
+Alexander Mai
+OS/2 xterm support
+Fix includes for AIX
+Updated manpage
 
-Alexander Mai <st002279@hrzpub.tu-darmstadt.de>
-	OS/2 xterm support
-	Fix includes for AIX
-	Updated manpage
+Alexander Zschach
+Build fixes
 
-Alexander Zschach <mailinglisten@zschach.net>
-	Build fixes
+Alexey Tourbin
+Proxy support fixes
+Gettext plural.y fix
 
-Alexey Tourbin <at@turbinal.org>, <at@altlinux.org>
-	Proxy support fixes
-	Gettext plural.y fix
+Alejandros Diamandidis
+Greek codepages & translation
 
-Alejandros Diamandidis <adia@egnatia.ee.auth.gr>
-	Greek codepages & translation
+Ami Fischman
+Random fixes, misc minor improvements
 
-Ami Fischman <usenet@fischman.org>
-	Random fixes, misc minor improvements
+Andre Valente
+Download completion notify
+Portuguese and Brazilian-Portuguese translation updates
 
-Andre Valente <a.valente@netcabo.pt>
-	Download completion notify
-	Portuguese and Brazilian-Portuguese translation updates
+Andrzej Zaborowski
+Fix for a memory-corruption bug in the line justification algorithm.
 
-Andrzej Zaborowski <balrog@zabor.org>
-	Fix for a memory-corruption bug in the line justification algorithm.
+Anton Voloshin
+Proper encoding of form entries
 
-Anton Voloshin <vav@isv.ru>
-	Proper encoding of form entries
+Arkadiusz Sochala
+Polish translation
 
-Arkadiusz Sochala <jojoro@priv2.onet.pl>
-	Polish translation
+Armon Red
+Icelandic translation
 
-Armon Red <armon@islandia.is>
-	Icelandic translation
+Aurimas Mikalauskas
+Lithuanian translation
 
-Aurimas Mikalauskas <inner@dammit.lt>
-	Lithuanian translation
+Baris Metin
+Turkish translation
 
-Baris Metin <baris@gelecek.com.tr>
-	Turkish translation
+Basim Reza
+BitTorrent support
 
-Basim Reza <basim@diku.dk>
-	BitTorrent support
+beckers
+German translation
 
-beckers <beckers@st-oneline.de>
-	German translation
+Ben Sittler
+utf8_io support
 
-Ben Sittler <bsittler@iname.com>
-	utf8_io support
+Benjamin Michotte
+User-Agent browser ID string changing support
 
-Benjamin Michotte <binny@baby-linux.net>
-	User-Agent browser ID string changing support
+Bennett Todd
+RPM elinks.spec updates
+Support for HTTP TRACE request
 
-Bennett Todd <bet@rahul.net>
-	RPM elinks.spec updates
-	Support for HTTP TRACE request
+Bunch
+HTML renderer hacking
 
-Bunch <kisto@go2.pl>
-	HTML renderer hacking
+Carles Sadurní Anguita
+Catalan translation
 
-Carles Sadurní Anguita <isard@ctv.es>
-	Catalan translation
+Csaba Raduly
+Random fixes
 
-Csaba Raduly <csaba.raduly@sophos.com>
-	Random fixes
+Christian Biesinger
+FTP authentication via user interface support
 
-Christian Biesinger <cbiesinger@gmx.at>
-	FTP authentication via user interface support
+Christian Cornelssen
+Lua5 support
 
-Christian Cornelssen <ccorn@cs.tu-berlin.de>
-	Lua5 support
+Christian Häggström
+Fixes in parse_http_date()
 
-Christian Häggström <c00chm@cs.umu.se>
-	Fixes in parse_http_date()
+Cliff Cunnington
+Links' website at [http://links.sf.net/](http://links.sf.net/)
+User's manual at [http://links.sf.net/docs/manual-0.82-en/](http://links.sf.net/docs/manual-0.82-en/)
+Minor fixes/improvements
 
-Cliff Cunnington <cliff@ccnet.xs4all.nl>
-	Links' website at http://links.sf.net/
-	User's manual at http://links.sf.net/docs/manual-0.82-en/
-	Minor fixes/improvements
+Cristiano Guadagnino
+Updated italian translation
+OS/2 compilation fixes
 
-Cristiano Guadagnino <cris@geppo.cmb2000.it>, <criguada@libero.it>
-	Updated italian translation
-	OS/2 compilation fixes
+Cyril Slobin
+Russian translation updates
 
-Cyril Slobin <slobin@ice.ru>
-	Russian translation updates
+Dakshinamurthy Karra
+Win NT port
+Saving goto history
 
-Dakshinamurthy Karra <kd@blr.vsnl.net.in>
-	Win NT port
-	Saving goto history
+Daniel Macks
+Minor compilation/weirdness fixes
 
-Daniel Macks <dmacks@netscape.org>
-	Minor compilation/weirdness fixes
+darix
+RPM elinks.spec updates
 
-<darix@irssi.org>
-	RPM elinks.spec updates
+David A. Capello
+Made Document info message box scrollable
 
-David A. Capello <dacap@users.sourceforge.net>
-	Made Document info message box scrollable
+David D. Kilzer
+Part of -no-home support
+Support for -eval option
 
-David D. Kilzer <ddkilzer@lubricants-oil.com>
-	Part of -no-home support
-	Support for -eval option
+David Mediavilla Ezquibela
+Spanish translation
+Esperanto hacking
+Example config file with all links-0.96 keybindings
 
-David Mediavilla Ezquibela <r96x6a79yki40001@sneakemail.com>
-	Spanish translation
-	Esperanto hacking
-	Example config file with all links-0.96 keybindings
+David Weinehall
+Display radiobuttons differently than checkboxes
 
-David Weinehall <tao@acc.umu.se>
-	Display radiobuttons differently than checkboxes
+Denis Lackovic
+Croatian translation
 
-Denis Lackovic <delacko@fly.srk.fer.hr>
-	Croatian translation
+Dimitar Dimitrov
+Bulgarian translation updates
 
-Dimitar Dimitrov <mitaka_ddd@yahoo.com>
-	Bulgarian translation updates
+dinux
+Bulgarian translation updates
 
-dinux <dinux@mail.bg>
-	Bulgarian translation updates
+Dmitry M. Klimov
+KOI8-R frames
+Russian localization
 
-Dmitry M. Klimov <dmk@gtrk.kmtn.ru>
-	KOI8-R frames
-	Russian localization
+Dmitry Pinchukov
+Ukrainian translation
+Referred as Dmitry in ChangeLog etc.
 
-Dmitry Pinchukov <dpinch@mail.ru>
-	Ukrainian translation
-	Referred as Dmitry in ChangeLog etc.
+Doug Kearns
+Fixes in linkskeys.5 and elinks.1
+Fix Ruby detection
 
-Doug Kearns <djkea2@mugca.its.monash.edu.au>
-	Fixes in linkskeys.5 and elinks.1
-	Fix Ruby detection
+Edwin Groothuis
+Dump-width option
 
-Edwin Groothuis <edwin@mavetju.org>
-	Dump-width option
+Eric Wald
+Vim ftplugin to set ELinks coding style
 
-Eric Wald <eswald@gmail.com>
-	Vim ftplugin to set ELinks coding style
+Evan Hughes
+Bookmarks
 
-Evan Hughes <hughes@lab43.org>
-	Bookmarks
+Fabienne Ducroquet
+Move-half-page-down and move-half-page-up actions
+Customizable overlap for vertical scrolling
 
-Fabienne Ducroquet <fabiduc@gmail.com>
-	Move-half-page-down and move-half-page-up actions
-	Customizable overlap for vertical scrolling
+Fabio Bonelli
+Accept-language support
+Italian translation updates
+XBEL bookmarks support
+Random hacking
+Cleanups
 
-Fabio Bonelli <fabiobonelli@libero.it>
-	Accept-language support
-	Italian translation updates
-	XBEL bookmarks support
-	Random hacking
-	Cleanups
+Fabio Junior Beneditto
+Brazilian Portuguese translation
 
-Fabio Junior Beneditto <betatest@catolico.com.br>
-	Brazilian Portuguese translation
+Fabrice Haberer-Proust
+French translation
 
-Fabrice Haberer-Proust <fric@gmx.li>
-	French translation
+Felix von Leitner
+Set file date/time when downloading
+Random fixes
 
-Felix von Leitner <felix@convergence.de>
-	Set file date/time when downloading
-	Random fixes
+Flemming Frandsen
+Random hacking
+accesskey,tabindex support
+Referred as 'ff' or 'FF' in the code
 
-Flemming Frandsen <ff@partyticket.net>
-	Random hacking
-	accesskey,tabindex support
-	Referred as 'ff' or 'FF' in the code
+Frédéric L. W. Meunier
+Minor documentation updates
 
-Frédéric L. W. Meunier <0@pervalidus.tk>
-	Minor documentation updates
+Friedel Wolff
+Afrikaans translation
 
-Friedel Wolff <fwolff@translate.org.za>
-	Afrikaans translation
+Fuzzy European King
+Fixed lua stack overflow
 
-Fuzzy European King <james@place.org>
-	Fixed lua stack overflow
+Gisle Vanem
+Various portability fixes
+Fix IDN support for HTTP
 
-Gisle Vanem <giva@bgnett.no>
-	Various portability fixes
-	Fix IDN support for HTTP
+Grzegorz Adam Hankiewicz
+Default lua hooks enhancements
 
-Grzegorz Adam Hankiewicz <gradha@terra.es>
-	Default lua hooks enhancements
+Grzegorz Golawski
+Polish translation updates
 
-Grzegorz Golawski <grzegol@pld.org.pl>
-	Polish translation updates
+Gianluca Montecchi
+Italian translation
 
-Gianluca Montecchi <gianluca@pluto.linux.it>
-	Italian translation
+Harold L Hunt II
+Build system minor fixes
 
-Harold L Hunt II <huntharo@msu.edu>
-	Build system minor fixes
+Hema Seetharamaiah
+Licenses the change under GPLv2-or-later and the modified BSD and X11 license, and permits linking with OpenSSL and with code licensed under LGPL.
+Add configure --without-tre option
 
-Hema Seetharamaiah <hema@treap.net>
-	Licenses the change under GPLv2-or-later and the modified BSD and X11 license, and permits linking with OpenSSL and with code licensed under LGPL.
-	Add configure --without-tre option
+Hugo Haas
+Minor random hacking
+debian/watch file
 
-Hugo Haas <hugo@larve.net>
-	Minor random hacking
-	debian/watch file
+incoherent
+bzip2 decoding fix and rewrite
 
-<incoherent@mail.ru>
-	bzip2 decoding fix and rewrite
+Ingo Blechschmidt
+German translation updates
 
-Ingo Blechschmidt <iblech@web.de>
-	German translation updates
+Ionel Mugurel Ciobica
+Romanian translation
 
-Ionel Mugurel Ciobica <I.M.Ciobica@TUe.nl>
-	Romanian translation
+Jacek Fedorynski
+Fixed segfault when posting large forms
 
-Jacek Fedorynski <jfedor@jfedor.org>
-	Fixed segfault when posting large forms
+Jakub Bogusz
+Minor bugfixes
+Polish translation updates
 
-Jakub Bogusz <qboosh@pld-linux.org>
-	Minor bugfixes
-	Polish translation updates
+Jakub Horak
+Show links list at the footer of the dump output
 
-Jakub Horak <thement@hysteria.sk>
-	Show links list at the footer of the dump output
+Jan Bobrowski
+Small optimization in file listing
 
-Jan Bobrowski <jb@mohan.krakow.pl>
-	Small optimization in file listing
+Jan Sembera
+HTTP-auth support fixes and rewrite
+Some bits of HTTPS support
 
-Jan Sembera <fis@ji.cz>
-	HTTP-auth support fixes and rewrite
-	Some bits of HTTPS support
+Jimenez Martinez Angel Luis
+Spanish translation
 
-Jimenez Martinez Angel Luis <al026635@alumail.uji.es>
-	Spanish translation
+Jonas Fonseca
+Maintainer
+Danish translation
+[http://elinks.cz/](http://elinks.cz/)
+Mailcap support
+Major cleanups
+BFU and document management hacking
+Random hacking
 
-Jonas Fonseca <fonseca@diku.dk>
-	Maintainer
-	Danish translation
-	http://elinks.cz/
-	Mailcap support
-	Major cleanups
-	BFU and document management hacking
-	Random hacking
+Jonas Kölker
+Handling of `<q>quotes</q>`.
 
-Jonas Kölker <jonaskoelker@gnu.org>
-	Handling of <q>quotes</q>.
+Jon Shapcott
+Lua 5 retrofits
 
-Jon Shapcott <eden@xibalba.demon.co.uk>
-	Lua 5 retrofits
+John
+Tab browsing initial patch
 
-John <martian202002@yahoo.com>
-	Tab browsing initial patch
+Johannes Stezenbach
+Precedence of HTTP vs. HTTP meta tag when setting Content-Type
 
-Johannes Stezenbach <js@sig21.net>
-	Precedence of HTTP vs. HTTP meta tag when setting Content-Type
+Johannes Zellner
+Minor misc hacking
 
-Johannes Zellner <johannes@zellner.org>
-	Minor misc hacking
+José Luis González González
+MIME types documentation
+Referred as 'Jose'
 
-José Luis González González <jlg80@mi.madritel.es>
-	MIME types documentation
-	Referred as 'Jose'
+Josef 'Jupp' Schugt
+German translation updates
 
-Josef 'Jupp' Schugt <jupp@gmx.de>
-	German translation updates
+Julian Kinraid
+QNX-related fixes
 
-Julian Kinraid <jkinraid@clear.net.nz>
-	QNX-related fixes
+Kalle Olavi Niemitalo
+I allow relicensing under "GNU GPL v2 or later", or preferably under the ISC licence ("and/or" version).  This applies only to code or other works that I intended to be added to ELinks.
+Scanning PO files for accelerator conflicts (msgaccel)
+UTF-8 and terminal support enhancements
+Build system fixes
+Finnish translation updates
+Random hacking
 
-Kalle Olavi Niemitalo <kon@iki.fi>
-	I allow relicensing under "GNU GPL v2 or later", or preferably under the ISC licence ("and/or" version).  This applies only to code or other works that I intended to be added to ELinks.
-	Scanning PO files for accelerator conflicts (msgaccel)
-	UTF-8 and terminal support enhancements
-	Build system fixes
-	Finnish translation updates
-	Random hacking
+Kaloian Doganov
+Bulgarian translation
+Bulgarian translation update ;)
 
-Kaloian Doganov <kaloian@europe.com>
-	Bulgarian translation
-	Bulgarian translation update ;)
+Kamil Dudka
+Allows relicensing under "GNU GPL v2 or later"
+Fixed a security vulnerability in negotiate-auth
+Rewriting rules for DuckDuckGo
+nss_compat_ossl support
+Fixed indentation in configure --help
 
-Kamil Dudka <kdudka@redhat.com>
-	Allows relicensing under "GNU GPL v2 or later"
-	Fixed a security vulnerability in negotiate-auth
-	Rewriting rules for DuckDuckGo
-	nss_compat_ossl support
-	Fixed indentation in configure --help
+Karel Kulhavy
+Czech translation
+Fixed compile incompatibility
+One of Links authors; a lot of misc. features & code
 
-Karel Kulhavy <clock@atrey.karlin.mff.cuni.cz>
-	Czech translation
-	Fixed compile incompatibility
-	One of Links authors; a lot of misc. features & code
+Karel Zak
+Support for negotiate-auth based on GSSAPI
+Minor bug fixes
 
-Karel Zak <kzak@redhat.com>
-	Support for negotiate-auth based on GSSAPI
-	Minor bug fixes
+Karsten Schölzel
+Event system chief engineer
+Scripting subsystem hacking
+Regex searches
+Random hacking
 
-Karsten Schölzel <kuser@gmx.de>
-	Event system chief engineer
-	Scripting subsystem hacking
-	Regex searches
-	Random hacking
+Karvinen Ilkka
+Finnish translation
 
-Karvinen Ilkka <ik@iki.fi>
-	Finnish translation
+Kevin Keverets
+Show actual document's URL in xterm title bar
 
-Kevin Keverets <keverets@users.sourceforge.net>
-	Show actual document's URL in xterm title bar
+Kevin B. McCarty
+Fixed hooks file loading for Lua version 5.0
 
-Kevin B. McCarty <kmccarty@princeton.edu>
-	Fixed hooks file loading for Lua version 5.0
+Laurent Monin
+Updated French translation
+Bookmarks hacking
+Misc minor improvements
+Big amount of bugfixes, tidyups and optimizations
+Random hacking
+HTTP Auth fixes
+Secure file saving
+Fastfind code
+Memory debugging and memleaks detection
+Referred as 'Zas' or 'zas' in the code
 
-Laurent Monin <zas@norz.org>
-	Updated French translation
-	Bookmarks hacking
-	Misc minor improvements
-	Big amount of bugfixes, tidyups and optimizations
-	Random hacking
-	HTTP Auth fixes
-	Secure file saving
-	Fastfind code
-	Memory debugging and memleaks detection
-	Referred as 'Zas' or 'zas' in the code
+Lewis Collard
+Fixed mmap() usage on FreeBSD
 
-Lewis Collard <lewis@lewis.x3fusion.com>
-	Fixed mmap() usage on FreeBSD
+Lilja Heiðarsdottir Fjeldsted
+BitTorrent support
 
-Lilja Heiðarsdottir Fjeldsted <lilja@diku.dk>
-	BitTorrent support
+Lukasz Dobrek
+$CONFIG_DIR for config directory (later changed to$ELINKS_CONFDIR)
 
-Lukasz Dobrek <dobrek@student.ifpan.edu.pl>
-	$CONFIG_DIR for config directory (later changed to $ELINKS_CONFDIR)
+Len Lattanzi
+Allow reading of special (non-regular) files
 
-Len Lattanzi <Len_Lattanzi@StanfordAlumni.org>
-	Allow reading of special (non-regular) files
+M. K. Srikant
+Small fix in forms
 
-M. K. Srikant <srix@vsnl.com>
-	Small fix in forms
+M. Levinson
+Python scripting fixes
 
-M. Levinson <levinsm@users.sourceforge.net>
-	Python scripting fixes
+M. Vefa Bicakci
+Licenses modifications under "GPL version 2 or any later version."
+Locale-independent case-insensitive comparisons
 
-M. Vefa Bicakci <bicave@superonline.com>
-	Licenses modifications under "GPL version 2 or any later version."
-	Locale-independent case-insensitive comparisons
+Malcolm Parsons
+Typo fixes
 
-Malcolm Parsons <malcolm.parsons@gmail.com>
-	Typo fixes
+Marco Bodrato
+Twinterm support
 
-Marco Bodrato <bodrato@linuz.sns.it>
-	Twinterm support
+Mario Lorenz
+Security OpenSSL fix
 
-Mario Lorenz <ml@vdazone.org>
-	Security OpenSSL fix
+Marius Gedminas
+Fixed reversed HOME/END on RXVT
 
-Marius Gedminas <marius.gedminas@uosis.mif.vu.lt>
-	Fixed reversed HOME/END on RXVT
+Martin Bays
+Redirect-to-mailto crash bugfix
 
-Martin Bays <elinks-dev@zugzwang.port5.com>
-	Redirect-to-mailto crash bugfix
+Martin Kavalec
+Fixed redundant ':' in host header
 
-Martin Kavalec <martin@penguin.cz>
-	Fixed redundant ':' in host header
+Martin Norback
+Swedish translation
 
-Martin Norback <d95mback@dtek.chalmers.se>
-	Swedish translation
+Marti Raudsepp
+KiB/MiB computation bugfix
 
-Marti Raudsepp <marti@juffo.org>
-	KiB/MiB computation bugfix
+Matthew Mueller
+Random hacking
 
-Matthew Mueller <donut@azstarnet.com>
-	Random hacking
+Michael R. Elkins
+Original mailcap code from Mutt
 
-Michael R. Elkins <me@cs.hmc.edu>
-	Original mailcap code from Mutt
+Michail Litvak
+Patch configure.in to force error if OpenSSL not found
 
-Michail Litvak <mci@owl.openwall.com>
-	Patch configure.in to force error if OpenSSL not found
+Michal Maruska
+Show actual document's URL in xterm title bar
 
-Michal Maruska <mmc@maruska.dyndns.org>
-	Show actual document's URL in xterm title bar
+Michal Politowski
+Fixed saving of old xterm title in some odd cases
+(like multi-gnome-terminal)
 
-Michal Politowski <mpol@charybda.icm.edu.pl>
-	Fixed saving of old xterm title in some odd cases
-		(like multi-gnome-terminal)
+Miciah Dashiel Butler Masters
+Document-specific colors usage switch possibility
+Global history
+Unambiguous autocompletion
+ASCII "markup" support in the plaintext renderer
+Magnificently elaborate fixes all over the map
+Truly random hacking
+The official native English speaker of our team
 
-Miciah Dashiel Butler Masters <miciah@myrealbox.com>
-	Document-specific colors usage switch possibility
-	Global history
-	Unambiguous autocompletion
-	ASCII "markup" support in the plaintext renderer
-	Magnificently elaborate fixes all over the map
-	Truly random hacking
-	The official native English speaker of our team
+Mikael Berthe
+"GPLv2 or later" is fine.  For translations, permission granted to link to whatever you please.
+French translation update
 
-Mikael Berthe <mikael.berthe@lilotux.net>
-	"GPLv2 or later" is fine.  For translations, permission granted to link to whatever you please.
-	French translation update
+Mikael Magnusson
+Fixed crash for IPv6 FTP when EPSV was disabled
 
-Mikael Magnusson <mikma@users.sourceforge.net>
-	Fixed crash for IPv6 FTP when EPSV was disabled
+Mike Swieton
+Fixed bug: Form is not posted when jumping to field by number
 
-Mike Swieton <pyromage@pyromage.net>
-	Fixed bug: Form is not posted when jumping to field by number
+Mikolaj Machowski
+Polish translation updates
 
-Mikolaj Machowski <mikmach@wp.pl>
-	Polish translation updates
+Mikulas Patocka
+Original Links author
+Maintains and makes Links-0.9x official releases.
+[http://artax.karlin.mff.cuni.cz/~mikulas/vyplody/links/](http://artax.karlin.mff.cuni.cz/~mikulas/vyplody/links/)
+One of Links authors; a lot of misc. features & code
+SMB support
 
-Mikulas Patocka <mikulas@artax.karlin.mff.cuni.cz>
-	Original Links author
-	Maintains and makes Links-0.9x official releases.
-	http://artax.karlin.mff.cuni.cz/~mikulas/vyplody/links/
-	One of Links authors; a lot of misc. features & code
-	SMB support
+Morten Bo Johansen
+Danish translation
 
-Morten Bo Johansen <mojo@mbjnet.dk>
-	Danish translation
+Muhamad Faizal
+Indonesian translation
 
-Muhamad Faizal <faizal@mfaizal.net>
-	Indonesian translation
+Nalin Dahyabhai
+Fixed occasional destroying of read buffer on Alpha
 
-Nalin Dahyabhai <nalin@redhat.com>
-	Fixed occasional destroying of read buffer on Alpha
+Nils Dagsson Moskopp
+Rudimentary support for the HTML5 media elements, `<video>` and
+`<audio>`.
 
-Nils Dagsson Moskopp <nils@dieweltistgarnichtso.net>
-	Rudimentary support for the HTML5 media elements, <video> and
-	<audio>.
+Nuno Miguel Rodrigues
+UnixWare console fix
 
-Nuno Miguel Rodrigues <nmr@europa.net.dhis.org>
-	UnixWare console fix
+Oleg Belousov
+"Ignore charset info sent by server" is saved in config file
 
-Oleg Belousov <strijar@urai.ru>
-	"Ignore charset info sent by server" is saved in config file
+Oleg Deribas
+Window title and clipboard support in OS/2
 
-Oleg Deribas <older@iname.com>
-	Window title and clipboard support in OS/2
+Olexander Kunytsa
+Ukrainian translation update
 
-Olexander Kunytsa <kunia@istc.kiev.ua>
-	Ukrainian translation update
+Omar Khayam
+URL decode filename when saving
 
-Omar Khayam <omark@cyentec.com>
-	URL decode filename when saving
+otte
+Fix stdin reading on Mac OS X
 
-<otte@duke.edu>
-	Fix stdin reading on Mac OS X
+Paul B. Mahol
+Recognize Insert key on cons25 (FreeBSD console)
 
-Paul B. Mahol <onemda@gmail.com>
-	Recognize Insert key on cons25 (FreeBSD console)
+Pavol Babincak
+Improved UTF-8 support with double-width chars
 
-Pavol Babincak <scroolik@gmail.com>
-	Improved UTF-8 support with double-width chars
+Peder Stray
+Fix handling of key presses turning up as key prefixes
 
-Peder Stray <peder@ifi.uio.no>
-	Fix handling of key presses turning up as key prefixes
+Peter Collingbourne
+Allows relicensing under GPLv2-or-later and linking with OpenSSL
+Fixed bug relating to newlines in hidden input fields
+Fixed compiler errors and warnings in src/util/random.c where CONFIG_SSL undefined
 
-Peter Collingbourne <peter@peter.uk.to>
-	Allows relicensing under GPLv2-or-later and linking with OpenSSL
-	Fixed bug relating to newlines in hidden input fields
-	Fixed compiler errors and warnings in src/util/random.c where CONFIG_SSL undefined
+Peter Gervai
+Manpage updates
+Mailcap to links.cfg convertor
+Debian package files
 
-Peter Gervai <grin@tolna.net>
-	Manpage updates
-	Mailcap to links.cfg convertor
-	Debian package files
+Peter Naulls
+RISC OS port
 
-Peter Naulls <peter@chocky.org>
-	RISC OS port
+Peter Samek
+Slovak translation updates
 
-Peter Samek <samek@upc.uniba.sk>
-	Slovak translation updates
+Peter Wang
+Rebindable keys
+Lua scripting support
+Guile scripting support
+Original unhistory support
+Support for changing color defaults
 
-Peter Wang <tjaden@alphalink.com.au>
-	Rebindable keys
-	Lua scripting support
-	Guile scripting support
-	Original unhistory support
-	Support for changing color defaults
+Petr Baudis
+Original ELinks maintainer
+Initial cleanups
+Options system
+DNS hacking
+Initial CSS and ECMAScript support
+Random hacking all over the map
+Feature of the Day implementation
+LEDs, exmode, marks and other worthless toys
+Actually even some documentation!
+[http://elinks.cz/](http://elinks.cz/) (original cut)
 
-Petr Baudis <pasky@ucw.cz>
-	Original ELinks maintainer
-	Initial cleanups
-	Options system
-	DNS hacking
-	Initial CSS and ECMAScript support
-	Random hacking all over the map
-	Feature of the Day implementation
-	LEDs, exmode, marks and other worthless toys
-	Actually even some documentation!
-	http://elinks.cz/ (original cut)
+Petr Cech
+Allow spaces at the beginning of URL
 
-Petr Cech <cech@atrey.karlin.mff.cuni.cz>
-	Allow spaces at the beginning of URL
+Petr Kulhavy
+Czech translation
+HTTP referer support
+One of Links authors; a lot of misc. features & code
 
-Petr Kulhavy <brain@artax.karlin.mff.cuni.cz>
-	Czech translation
-	HTTP referer support
-	One of Links authors; a lot of misc. features & code
+Pixel
+Compilation fixes
 
-Pixel <pixel@mandrakesoft.com>
-	Compilation fixes
+Radovan Stas
+Slovak translation
 
-Radovan Stas <radoone@skmi.science.upjs.sk>
-	Slovak translation
+Raúl Núñez de Arenas Coronado
+get_unique_name() fix.
 
-Raúl Núñez de Arenas Coronado <raul@pleyades.net>
-	get_unique_name() fix.
+Russ Rowan (Apu)
+Patch that shorten the alt or title attribute of an image
+Improved Perl hooks
 
-Russ Rowan (Apu) <rrowan@dandy.net>
-	Patch that shorten the alt or title attribute of an image
-	Improved Perl hooks
+Sebastian Zagrodzki
+Shift-G opens dialog with pre-displayed current URL
 
-Sebastian Zagrodzki <s.zagrodzki@sith.mimuw.edu.pl>
-	Shift-G opens dialog with pre-displayed current URL
+Serge Winitzki
+Updated Russian localization
 
-Serge Winitzki <serge@mendax.phys.cwru.edu>
-	Updated Russian localization
+Sergei Borushevsky
+No-proxy-for
+HTTP auth (discarded later, to be redone)
+Ctrl-W completion
+SSL
 
-Sergei Borushevsky <b_sp@usa.net>
-	No-proxy-for
-	HTTP auth (discarded later, to be redone)
-	Ctrl-W completion
-	SSL
+Sergey E. Galanov
+Lua-support for setting and getting Elinks options
 
-Sergey E. Galanov <sgsoftware@mail.ru>
-	Lua-support for setting and getting Elinks options
+Sergey Karpov
+First tab browsing patch for ELinks
+Ideas !
 
-Sergey Karpov <karpov@sai.msu.su>
-	First tab browsing patch for ELinks
-	Ideas !
+Sergey Starosek
+Optionally use credential file for the SMB protocol
 
-Sergey Starosek <star@sunbay.com>
-	Optionally use credential file for the SMB protocol
+Sergio R. Velasquez Zeballos
+Proxy auth (Basic)
 
-Sergio R. Velasquez Zeballos <svelasqu@thor.uc.edu.ve>
-	Proxy auth (Basic)
+Simen Graaten
+Norwegian translation
 
-Simen Graaten <simeng@slarkware.com>
-	Norwegian translation
+Simon Josefsson
+GnuTLS improvements
 
-Simon Josefsson <simon@josefsson.org>
-	GnuTLS improvements
+Simon Ruderich
+Minor documentation updates
 
-Simon Ruderich <simon@ruderich.org>
-	Minor documentation updates
+Simon Wilkinson
+Support for X509 client certificates
 
-Simon Wilkinson <simon@sxw.org.uk>
-	Support for X509 client certificates
+Simos Xenitellis
+Greek codepages & translation
 
-Simos Xenitellis <simos@hellug.gr>
-	Greek codepages & translation
+Solar Designer
+Number of security fixes
 
-Solar Designer <solar@openwall.com>
-	Number of security fixes
+Stefan de Groot
+Dutch translation
 
-Stefan de Groot <stefan@nllinux.nl>
-	Dutch translation
+Stepan Roh
+HTTP Date (Set-Cookie expires attribute) proper parsing bugfixes
+Random hacking
 
-Stepan Roh <stepan@srnet.cz>
-	HTTP Date (Set-Cookie expires attribute) proper parsing bugfixes
-	Random hacking
+Stephane Chazelas
+Cookies fixes
+HTTP Date parsing rewrite
+Random hacking
+Referred as 'sc' or 'SC' in the code
 
-Stephane Chazelas <stephane.chazelas@free.fr>
-	Cookies fixes
-	HTTP Date parsing rewrite
-	Random hacking
-	Referred as 'sc' or 'SC' in the code
+Suzanne Britton
+Support for default URI rewrite template
 
-Suzanne Britton <trillinks@ironphoenix.org>
-	Support for default URI rewrite template
+Strahinya Radich
+Serbian translation
 
-Strahinya Radich <sr@strahinja.org>
-	Serbian translation
+Suveg Gabor
+Hungarian translation
 
-Suveg Gabor <gsuveg@sgmobil2000.hu>
-	Hungarian translation
+Sven Wegener
+Fix stdio checks for remote sessions
 
-Sven Wegener <swegener@gentoo.org>
-	Fix stdio checks for remote sessions
+Taniel Kirikal
+Estonian translation
 
-Taniel Kirikal <taniel@colleduc.ee>
-	Estonian translation
+Timo Lindfors
+HTTPS proxy support
 
-Timo Lindfors <timo.lindfors@iki.fi>
-	HTTPS proxy support
+Tom Lear
+Transparency support
 
-Tom Lear <tom@trap.mtview.ca.us>
-	Transparency support
+Uwe Hermann
+Manpage
+Command line switch -version
+Open link in new xterm
 
-Uwe Hermann <uh1763@bingo-ev.de>
-	Manpage
-	Command line switch -version
-	Open link in new xterm
+Unai Uribarri
+History
 
-Unai Uribarri <unai@telecable.es>
-	History
+Varga Balázs
+Hungarian translation updates
 
-Varga Balázs <vinnui@ent.hu>
-	Hungarian translation updates
+Vitaly Lavrov
+Fix for http digest authentification
 
-Vitaly Lavrov <lve@guap.ru>
-	Fix for http digest authentification
+Wiktor Grebla
+Keybinding for toggling of document.browse.links.numbering
 
-Wiktor Grebla <greblus@poczta.onet.pl>
-	Keybinding for toggling of document.browse.links.numbering
+William Yodlowsky
+OpenSSL fixes
 
-William Yodlowsky <wyodlows@andromeda.rutgers.edu>
-	OpenSSL fixes
+Witold Filipczyk
+HTTP code hacking
+Original decompression (zlib/bzlib) support
+FTP PASV support
+Downloads resuming support
+Local CGI support
+Polish translation updates
+Random hacking
 
-Witold Filipczyk <witekfl@poczta.onet.pl>
-	HTTP code hacking
-	Original decompression (zlib/bzlib) support
-	FTP PASV support
-	Downloads resuming support
-	Local CGI support
-	Polish translation updates
-	Random hacking
+Wojtek Bojdo/l
+Updated Polish localization
 
-Wojtek Bojdo/l <wojboj@lp.net.pl>
-	Updated Polish localization
+Yevgeny Gromov
+Belarusian translation
 
-Yevgeny Gromov <yevgeny@tut.by>
-	Belarusian translation
+Yurii Rashkovskii
+Updated Russian localization
 
-Yurii Rashkovskii <yrashk@univer.kharkov.ua>
-	Updated Russian localization
+Yuriy M. Kaminskiy
+"I'm perfectly fine with GPL v2-or-later (or, considering amount of added code ;-), any other OSL-approved license too)."
+Fixes failure to search for more than one double-width character.
 
-Yuriy M. Kaminskiy <yumkam@gmail.com>
-	"I'm perfectly fine with GPL v2-or-later (or, considering amount of added code ;-), any other OSL-approved license too)."
-	Fixes failure to search for more than one double-width character.
-
-<zimon@niksula.hut.fi>
-	RPM spec file in contrib/
-	RedHat compilation fixes
-
+zimon
+RPM spec file in contrib/
+RedHat compilation fixes
