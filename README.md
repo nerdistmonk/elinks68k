@@ -1,3 +1,5 @@
+# Notice: still under active development, this is only an initial build.
+
 # ELinks for 68k Mac OS
 
 ELinks68k supports HTTP, HTTPS (BearSSL), Gopher and Gemini over Open
